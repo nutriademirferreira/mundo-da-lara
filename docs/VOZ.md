@@ -5,7 +5,8 @@ enfeite: é a interface.
 
 ## Como funciona
 
-As frases do app são **finitas e conhecidas** — 416 em outubro de 2026. Mesmo
+As frases do app são **finitas e conhecidas** — 608 em novembro de 2026, e as
+608 estão gravadas. Mesmo
 as que parecem montadas na hora ("Isso, Lara! É o coração.", "Vamos fazer a
 letra bê!") vêm de listas fixas em `js/data-*.js`. Então cada frase tem um
 arquivo gravado.
@@ -148,7 +149,7 @@ EOF
 
 Ouça o que estiver acima de 0,70 s ou abaixo de 0,35 s. São dez, não cem.
 
-## A cota estourou em 20/10/2026
+## A cota estourou em 20/10/2026 — e fechou em 07/11
 
 No meio da geração das Sílabas: **67 gravadas, e parou com 7 créditos
 restando** de 10.000. Ficou gravado o que mais importa — as 18 frases de
@@ -156,9 +157,17 @@ família, as 25 confirmações do Juntar ("Isso, Lara! Você leu Bola!") e 19 do
 25 pedidos — e ficaram de fora as **90 sílabas soltas**, que é justo o som que
 a tela existe pra ensinar, mais 6 pedidos e uma frase de menu.
 
-Até a cota virar, essas 97 saem no sintetizador do sistema: feio, mas em
+Até a cota virar, essas saíram no sintetizador do sistema: feio, mas em
 português e com o som certo (o sintetizador erra pouco em sílaba, porque lê por
-regra). Pra fechar, **405 créditos**:
+regra).
+
+**Fechado em 07/11/2026**, com a cota do mês nova: 100 falas geradas (as 90
+sílabas soltas mais o que tinha entrado depois, do escrever-a-sílaba), 524
+créditos, 508 reaproveitadas. São **608 de 608** — nenhuma fala do app cai mais
+na rede de segurança. A triagem por duração abaixo passou: as 90 sílabas entre
+0,42 s e 0,70 s, nenhuma lida por sigla nem cortada.
+
+O comando é sempre o mesmo, e gera só o que falta:
 
 ```bash
 ELEVENLABS_API_KEY="$(cat ~/.elevenlabs-key)"   node ferramentas/gerar-vozes.js rduLEaK1k4q8RJYHyO5R
