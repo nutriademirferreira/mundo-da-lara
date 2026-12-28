@@ -21,6 +21,7 @@ var App = (function () {
     'damas-menu':       'screen-damas-menu',
     'damas':            'screen-damas',
     'jogos-menu':       'screen-jogos-menu',
+    'corrida':          'screen-corrida',
     'escrever-menu':    'screen-escrever-menu',
     /* grade e desenho servem aos dois alfabetos (maiúscula e cursiva) */
     'cursiva-menu':     'screen-cursiva-menu',
@@ -65,6 +66,7 @@ var App = (function () {
     'damas-menu':       { foto:'fundo-espaco', veu:'escuro' },
     'damas':            { foto:'fundo-espaco', veu:'espaco'  },
     'jogos-menu':       { foto:'fundo-velha',  veu:'escuro' },
+    'corrida':          { foto:'fundo-home',   veu:'claro'  },
     'escrever-menu':    { foto:'fundo-home',   veu:'claro'  },
     'cursiva-menu':     { foto:'fundo-home',   veu:'claro'  },
     'cursiva':          { foto:'fundo-home',   veu:'claro'  },
@@ -149,6 +151,9 @@ var App = (function () {
        cada letra nova e por isso nao pode largar o roteiro da silaba */
     if (telaAtual === 'cursiva' && nome !== 'cursiva') Traco.sair();
     if (telaAtual === 'juntar' && nome !== 'juntar') Silabario.cancelar();
+    /* o laco da corrida e um requestAnimationFrame: sem isto ele seguiria
+       rodando (e falando "Pula!") com ela ja em outra tela */
+    if (telaAtual === 'corrida' && nome !== 'corrida') Corrida.cancelar();
     $$('.screen').forEach(function (s) { s.classList.remove('is-active'); });
     var el = document.getElementById(TELAS[nome]);
     if (el) { el.classList.add('is-active'); el.scrollTop = 0; }
@@ -246,6 +251,8 @@ var App = (function () {
         if (destino === 'memoria-lara')      { ir('memoria'); Memoria.iniciar('lara'); return; }
         if (destino === 'damas-app')         { ir('damas'); Damas.iniciar('app', true); return; }
         if (destino === 'damas-dois')        { ir('damas'); Damas.iniciar('dois', true); return; }
+        /* ir() primeiro: o palco precisa estar na tela pra ser medido */
+        if (destino === 'corrida')           { ir('corrida'); Corrida.iniciar(); return; }
         if (destino === 'maiuscula-menu')    { Traco.montarGrade('maiuscula'); ir('cursiva-menu'); return; }
         if (destino === 'cursiva-menu')      { Traco.montarGrade('cursiva'); ir('cursiva-menu'); return; }
         /* Voltar do desenho. Tem tres donos agora: a grade da maiuscula, a
@@ -808,6 +815,7 @@ var App = (function () {
     ligarBotoes();
     Memoria.ligar();
     Damas.ligar();
+    Corrida.ligar();
     Traco.ligar();
     Silabario.ligar();
     Jogo.pintarEstrelas();

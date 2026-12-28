@@ -425,6 +425,58 @@
         <button class="som-btn som-btn--mini som-flutuante" type="button" aria-label="Ouvir"
                 data-falar="Damas. A estrela contra os planetas."></button>
       </div>
+      <div class="mode-wrap">
+        <button class="mode mode--learn" data-go="corrida" type="button">
+          <span class="mode__ico">🏃‍♀️</span>
+          <strong>Corrida</strong>
+          <small>Pule e abaixe com a Lara</small>
+        </button>
+        <button class="som-btn som-btn--mini som-flutuante" type="button" aria-label="Ouvir"
+                data-falar="Corrida. Pule e abaixe com a Lara."></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CORRIDA DA LARA ============ -->
+  <!-- Tela cheia e DEITADA. O app é instalado travado em pé, então quem
+       deita o jogo é o .corrida-giro (js/corrida.js mede a janela e gira
+       90 graus quando ela está em pé). Não há botão de jogo: é o dedo
+       deslizando pra cima ou pra baixo em qualquer lugar do palco.
+       Nada aqui tem texto escrito pra ler, por isso não há alto-falante -->
+  <section class="screen screen--corrida" id="screen-corrida">
+    <div class="corrida-giro" id="corrida-giro">
+      <div class="corrida-palco" id="corrida-palco">
+        <div class="corrida-ceu" aria-hidden="true"></div>
+        <div class="corrida-nuvens" aria-hidden="true"></div>
+        <div class="corrida-morros" aria-hidden="true"></div>
+        <div class="corrida-chao" aria-hidden="true"></div>
+        <span class="corrida-sombra" id="corrida-sombra" aria-hidden="true"></span>
+        <div class="corrida-lara" id="corrida-lara" aria-hidden="true">
+          <div class="corrida-lara__corpo">
+            <img class="corrida-lara__corre" src="img/lara-espaco2.webp" alt="" draggable="false">
+            <img class="corrida-lara__pula" src="img/lara-festa.webp" alt="" draggable="false">
+          </div>
+        </div>
+        <p class="corrida-aviso" id="corrida-aviso" aria-live="polite" hidden></p>
+        <!-- a mãozinha que ensina o gesto: só nos dois primeiros obstáculos -->
+        <div class="corrida-mao" id="corrida-mao" aria-hidden="true" hidden><span>👆</span></div>
+
+        <div class="corrida-hud">
+          <button class="icon-btn" data-go="jogos-menu" type="button" aria-label="Voltar">←</button>
+          <div class="corrida-trilha__fio"><i id="corrida-fio"></i></div>
+          <span class="corrida-hud__estrelas"><img class="estrela-icone" src="img/estrela.webp" alt=""><b data-star-mirror>0</b></span>
+        </div>
+
+        <div class="corrida-fim" id="corrida-fim" hidden>
+          <div class="corrida-fim__linha">
+            <strong id="corrida-fim-titulo">Você chegou!</strong>
+            <button class="som-btn som-btn--nano" id="corrida-fim-som" type="button"
+                    aria-label="Ouvir o resultado" data-falar="Você chegou, Lara!"></button>
+          </div>
+          <div class="corrida-fim__estrelas" id="corrida-fim-estrelas"></div>
+          <button class="btn btn--denovo" id="corrida-denovo" type="button">Jogar de novo</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -821,6 +873,7 @@
 <script src="js/velha.js"></script>
 <script src="js/memoria.js"></script>
 <script src="js/damas.js"></script>
+<script src="js/corrida.js"></script>
 <script src="js/data-cursiva.js"></script>
 <script src="js/data-maiuscula.js"></script>
 <script src="js/cursiva.js"></script>

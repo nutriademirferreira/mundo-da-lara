@@ -114,8 +114,13 @@ function frases() {
                    'dezenove','vinte']) add(n);
 
   for (const m of fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8').matchAll(/data-falar="([^"]+)"/g)) addVarrido(m[1]);
+  /* a Corrida entrega as dela pronta: "Um" tem duas letras e o varredor,
+     que exige tres, deixaria a contagem 3-2-1 com um buraco */
+  (0, eval)(fs.readFileSync(path.join(RAIZ, 'js/corrida.js'), 'utf8'));
+  for (const f of Corrida.todasAsFalas()) add(f);
+
   for (const f of ['js/app.js', 'js/game.js', 'js/velha.js', 'js/memoria.js', 'js/damas.js',
-                   'js/cursiva.js', 'js/silabas.js']) {
+                   'js/corrida.js', 'js/cursiva.js', 'js/silabas.js']) {
     const src = fs.readFileSync(path.join(RAIZ, f), 'utf8');
     for (const m of src.matchAll(/Som\.falar\('([^']+)'/g)) addVarrido(m[1]);
     /* dataset.falar = '...' nasce em JS e nao aparece no HTML. Faltava varrer

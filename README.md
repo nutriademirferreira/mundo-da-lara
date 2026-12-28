@@ -33,6 +33,16 @@ pode ser instalado na tela de início como se fosse um aplicativo (PWA, funciona
 - O app **não fala de quem é a vez** — só anuncia o fim: "o xis ganhou", "a bolinha ganhou"
   ou "deu velha". Quem quiser ouvir a vez ou o placar toca no alto-falante.
 
+**Corrida da Lara** (dentro de Jogos)
+- A Lara corre sozinha por um jardim, em tela cheia e com o celular deitado. O que vem pelo
+  chão ela pula; o que vem pendurado ela passa por baixo. São 10 obstáculos e uma chegada.
+- Não tem botão: desliza o dedo pra cima pra pular e pra baixo pra abaixar, em qualquer lugar
+  da tela.
+- Os dois primeiros obstáculos são a aula: vêm com seta, voz e uma mãozinha mostrando o gesto,
+  e o jogo espera ela fazer. Depois disso não tem mais seta nenhuma.
+- Esbarrar não tira nada: o obstáculo sai do caminho e ela segue. Cada obstáculo passado limpo
+  vale uma estrelinha. A cada chegada a corrida seguinte fica um pouco mais rápida.
+
 **Tudo é ouvível.** Como a Lara ainda não lê, todo lugar com informação escrita tem um
 alto-falante do lado: cada uma das 3 opções do quiz, os cartões da tela inicial, os modos de
 jogo, o nome de cada planeta, cada curiosidade da ficha, a contagem de estrelinhas e o
@@ -54,6 +64,7 @@ Tudo é HTML/CSS/JS puro, sem build e sem dependência externa.
 | Trocar/incluir planeta ou curiosidade | `js/data-espaco.js` — lista `ASTROS` |
 | Criar palavra nova | `js/data-palavras.js` — lista `FASES` (palavra, posição da letra que some, 2 letras erradas, desenho). O sorteio se ajusta sozinho ao tamanho do banco |
 | Mudar quantas palavras saem por sessão | `js/game.js` — `POR_SESSAO` |
+| Mudar a corrida (quantos obstáculos, velocidade, tempo do pulo) | `js/corrida.js` — `TOTAL`, `T_PULO` e a conta de `e.v` em `medir()` |
 | Mudar a dificuldade do jogo da velha | `js/velha.js` — a chance de jogada esperta em `jogadaDoApp()` (hoje 35%) |
 | Mudar as regras do quiz | `js/game.js` |
 | Mudar cor, tamanho de botão, layout | `css/style.css` |
