@@ -888,11 +888,30 @@
   </defs>
 </svg>
 
+<!-- abertura e chegada dos jogos de tabuleiro (js/cenas.js) -->
+<div class="cena cena-abre" id="cena-abre" hidden>
+  <div class="cena-abre__placa"><span id="cena-abre-i1" aria-hidden="true">❌</span><strong id="cena-abre-nome">Jogo da Velha</strong><span id="cena-abre-i2" aria-hidden="true">⭕</span></div>
+  <img class="cena-abre__lara" id="cena-abre-lara" src="img/lara-oi.webp" alt="" draggable="false">
+  <button class="cena-vai" id="cena-comecar" type="button" aria-label="Começar o jogo">▶</button>
+</div>
+<div class="cena cena-fim" id="cena-fim" hidden>
+  <div class="cena-fim__cartao">
+    <button class="cena-fim__fechar" id="cena-fim-fechar" type="button" aria-label="Fechar e ver o tabuleiro">✕</button>
+    <img class="cena-fim__lara" id="cena-fim-lara" src="img/lara-festa.webp" alt="" draggable="false">
+    <div class="cena-fim__linha">
+      <strong id="cena-fim-titulo">Você ganhou!</strong>
+      <button class="som-btn som-btn--nano" id="cena-fim-som" type="button" aria-label="Ouvir o resultado" data-falar="Muito bem, Lara!"></button>
+    </div>
+    <button class="btn btn--denovo" id="cena-denovo" type="button">▶ Jogar de novo</button>
+  </div>
+</div>
+
 <script src="js/audio.js"></script>
 <script src="js/data-corpo.js"></script>
 <script src="js/data-espaco.js"></script>
 <script src="js/data-palavras.js"></script>
 <script src="js/game.js"></script>
+<script src="js/cenas.js"></script>
 <script src="js/velha.js"></script>
 <script src="js/memoria.js"></script>
 <script src="js/damas.js"></script>

@@ -201,6 +201,9 @@ var Damas = (function () {
     var som = $('#damas-som');
     if (som) som.dataset.falar = ganhouLara ? 'Muito bem, Lara!' : 'Os planetas ganharam dessa vez. Bora jogar de novo, Lara?';
     $('#damas-denovo').classList.add('is-forte');
+    Cena.fechar('damas', { tom: ganhouLara ? 'vitoria' : 'amigo',
+                           titulo: faixa.textContent, fala: som ? som.dataset.falar : 'Muito bem, Lara!',
+                           aoDeNovo: function () { iniciar(estado ? estado.modo : 'app', false); } });
     return true;
   }
 
@@ -227,6 +230,7 @@ var Damas = (function () {
 
   function iniciar(modo, sessaoNova) {
     cancelar();                       /* mata o timer da partida anterior */
+    Cena.cancelar();
     if (sessaoNova) placar = { L: 0, A: 0 };
     estado = { modo: modo, tab: novoTabuleiro(), vez: 'L', sel: null, fim: false, travado: false };
     var t = $('#damas-titulo');

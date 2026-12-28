@@ -47,6 +47,8 @@ pode ser instalado na tela de início como se fosse um aplicativo (PWA, funciona
 - Os bichos e os cenários da Praia e da Corrida Doce foram gerados no Canva e ficam em `img/corrida/`.
   vale uma estrelinha. A cada chegada a corrida seguinte fica um pouco mais rápida.
 
+**Abertura e chegada dos jogos.** Velha, Memória e Damas abrem com a placa do jogo, a Lara e um botão de começar (o jogo só começa quando ela toca) e terminam com um cartão da Lara, balões pra estourar e o botão de jogar de novo. Fica tudo em `js/cenas.js`.
+
 **Tudo é ouvível.** Como a Lara ainda não lê, todo lugar com informação escrita tem um
 alto-falante do lado: cada uma das 3 opções do quiz, os cartões da tela inicial, os modos de
 jogo, o nome de cada planeta, cada curiosidade da ficha, a contagem de estrelinhas e o

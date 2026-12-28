@@ -1820,3 +1820,47 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 @keyframes corridaBexiga{to{transform:translateY(calc(-100vmax - 140px)) rotate(8deg)}}
 .corrida-bexiga.is-pop{animation:corridaPop .35s ease-out forwards}
 @keyframes corridaPop{from{scale:1}to{scale:2.2;opacity:0}}
+
+/* =========================================================
+   CENAS — abertura e chegada da Velha, Memoria e Damas
+   ========================================================= */
+.cena{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  padding:calc(var(--safe-t,0px) + 12px) 16px calc(var(--safe-b,0px) + 12px)}
+.cena[hidden]{display:none}
+.cena-abre{gap:2.5vh;cursor:pointer;animation:fade .25s ease;
+  background:radial-gradient(circle at 50% 30%,#8E6BFF,#5B3BD6 60%,#2B1B54)}
+.cena-abre.cena--memoria{background:radial-gradient(circle at 50% 30%,#FFB6D3,#FF7FB0 55%,#C9306F)}
+.cena-abre.cena--damas{background:radial-gradient(circle at 50% 30%,#3D3A9C,#1C1A5E 60%,#0B0A2E)}
+.cena-abre::before,.cena-abre::after{content:"⭐ ✨ ⭐ ✨ ⭐ ✨";position:absolute;left:0;right:0;text-align:center;font-size:26px;
+  letter-spacing:.9em;white-space:nowrap;overflow:hidden;opacity:.55;pointer-events:none;animation:cenaPisca 1.4s ease-in-out infinite alternate}
+.cena-abre::before{top:6%}
+.cena-abre::after{bottom:5%;animation-delay:-.7s}
+@keyframes cenaPisca{from{opacity:.25;transform:translateY(0)}to{opacity:.7;transform:translateY(-6px)}}
+.cena-abre__placa{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 22px;border-radius:999px;background:#fff;
+  border:4px solid var(--ink);box-shadow:0 6px 0 rgba(43,27,84,.4);font-size:clamp(22px,7vw,38px);font-weight:900;color:var(--pink-dark);
+  max-width:100%;white-space:nowrap;animation:cenaPlaca .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes cenaPlaca{from{transform:translateY(-220%) rotate(-6deg)}to{transform:none}}
+.cena-abre__lara{position:relative;z-index:1;flex:0 1 auto;min-height:0;height:42vh;max-height:42vh;width:auto;max-width:86%;object-fit:contain;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));animation:cenaLara 1.2s ease-in-out infinite alternate}
+@keyframes cenaLara{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-10px) rotate(2deg)}}
+.cena-vai{position:relative;z-index:1;flex:0 0 auto;width:clamp(84px,24vw,128px);aspect-ratio:1;border-radius:50%;border:5px solid #fff;cursor:pointer;
+  background:linear-gradient(#5BE7BC,#2FBF8F);color:#fff;font-size:clamp(34px,10vw,56px);padding-left:.12em;
+  box-shadow:0 8px 0 #1E8E5E,0 0 0 10px rgba(255,255,255,.3);animation:cenaVai 1s ease-in-out infinite alternate}
+@keyframes cenaVai{from{transform:scale(1)}to{transform:scale(1.1)}}
+
+.cena-fim{background:rgba(43,27,84,.5);animation:fade .3s ease}
+.cena-fim__cartao{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;
+  width:min(330px,92%);padding:14px 18px 18px;border-radius:28px;background:#fff;border:4px solid var(--ink);
+  box-shadow:0 10px 0 rgba(43,27,84,.35);animation:cenaCartao .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes cenaCartao{from{transform:translateY(40px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.cena-fim__fechar{position:absolute;top:-16px;right:-12px;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);
+  background:#fff;color:var(--ink);font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(43,27,84,.3)}
+.cena-fim__lara{height:30vh;max-height:240px;width:auto;max-width:100%;object-fit:contain;margin-top:-9vh;
+  filter:drop-shadow(0 6px 8px rgba(43,27,84,.3))}
+.cena-fim.is-vitoria .cena-fim__lara{animation:corridaFesta .5s ease-in-out infinite}
+.cena-fim__linha{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.cena-fim__linha strong{font-size:22px;font-weight:900;color:var(--pink-dark);letter-spacing:-.3px}
+.cena-bexiga{position:absolute;z-index:1;bottom:-70px;width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer;
+  font-size:50px;line-height:64px;animation:cenaBexiga 9s linear forwards;touch-action:manipulation}
+@keyframes cenaBexiga{to{transform:translateY(calc(-100vh - 150px)) rotate(8deg)}}
+.cena-bexiga.is-pop{animation:corridaPop .35s ease-out forwards}

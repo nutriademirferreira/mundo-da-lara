@@ -32,6 +32,7 @@ var Velha = (function () {
   function nome(sim) { return sim === 'X' ? 'xis' : 'bolinha'; }
 
   function iniciar(modo, sessaoNova) {
+    Cena.cancelar();                  /* cartão de chegada da partida anterior */
     cancelar();
     if (sessaoNova) placar = { X: 0, O: 0, velha: 0 };
     estado = { modo: modo, tab: ['','','','','','','','',''], vez: 'X', fim: false, travado: false };
@@ -212,6 +213,9 @@ var Velha = (function () {
     if (som) som.dataset.falar = fala;
     Som.falar(fala, { atraso: 420 });
     $('#velha-denovo').classList.add('is-forte');
+    var ganhouAlguem = fim.sim !== 'velha' && !(estado.modo === 'app' && fim.sim === 'O');
+    Cena.fechar('velha', { tom: ganhouAlguem ? 'vitoria' : 'amigo', titulo: texto, fala: fala,
+                           aoDeNovo: reiniciar });
   }
 
   function reiniciar() { iniciar(estado ? estado.modo : 'app', false); }

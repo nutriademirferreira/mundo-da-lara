@@ -109,6 +109,7 @@ var Memoria = (function () {
 
   function iniciar(tema) {
     temaAtual = tema || temaAtual;
+    Cena.cancelar();
     var denovo = $('#memoria-denovo'); if (denovo) denovo.hidden = true;
     var n = NIVEIS[Math.min(nivel, NIVEIS.length - 1)];
     paresAgora = n.pares;
@@ -193,6 +194,9 @@ var Memoria = (function () {
     Som.falar('Você achou todos os pares, Lara!', { atraso: 300 });
     $('#memoria').classList.add('is-fim');
     var denovo = $('#memoria-denovo'); if (denovo) denovo.hidden = false;
+    Cena.fechar('memoria', { tom: 'vitoria', titulo: 'Você achou todos os pares!',
+                             fala: 'Você achou todos os pares, Lara!',
+                             aoDeNovo: function () { iniciar(temaAtual); } });
   }
 
   function ligar() {

@@ -118,6 +118,8 @@ function frases() {
      que exige tres, deixaria a contagem 3-2-1 com um buraco */
   (0, eval)(fs.readFileSync(path.join(RAIZ, 'js/corrida.js'), 'utf8'));
   for (const f of Corrida.todasAsFalas()) add(f);
+  (0, eval)(fs.readFileSync(path.join(RAIZ, 'js/cenas.js'), 'utf8'));
+  for (const f of Cena.todasAsFalas()) add(f);
 
   for (const f of ['js/app.js', 'js/game.js', 'js/velha.js', 'js/memoria.js', 'js/damas.js',
                    'js/corrida.js', 'js/cursiva.js', 'js/silabas.js']) {

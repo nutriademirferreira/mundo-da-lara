@@ -144,6 +144,7 @@ var App = (function () {
   function ir(nome) {
     if (!TELAS[nome]) return;
     Som.calar();
+    Cena.cancelar();                  /* abertura ou chegada de jogo que ficou pra trás */
     /* placar da velha só vale enquanto ela está na tela do tabuleiro */
     if (telaAtual === 'velha' && nome !== 'velha') { Velha.zerarPlacar(); Velha.cancelar(); }
     if (telaAtual === 'damas' && nome !== 'damas') { Damas.zerarPlacar(); Damas.cancelar(); }
@@ -239,18 +240,18 @@ var App = (function () {
         if (destino === 'orgaos-aprender')   { montarAprender('orgaos'); ir('corpo-aprender'); return; }
         if (destino === 'espaco-jogar')      { ir('quiz'); Jogo.iniciar('espaco'); return; }
         if (destino === 'palavras-jogar')    { ir('quiz'); Jogo.iniciar('palavras'); return; }
-        if (destino === 'velha-app')         { ir('velha'); Velha.iniciar('app', true); return; }
-        if (destino === 'velha-dois')        { ir('velha'); Velha.iniciar('dois', true); return; }
+        if (destino === 'velha-app') { ir('velha'); Cena.abrir('velha', function () { Velha.iniciar('app', true); }); return; }
+        if (destino === 'velha-dois') { ir('velha'); Cena.abrir('velha', function () { Velha.iniciar('dois', true); }); return; }
         if (destino === 'corpo-aprender')    { montarAprender('partes'); ir('corpo-aprender'); return; }
         if (destino === 'espaco-explorar')   { montarExplorar(); ir('espaco-explorar'); return; }
         if (destino === 'galeria')           { montarGaleria(); ir('galeria'); ajustarGaleria(); return; }
         if (destino === 'historias')         { Contos.montarBiblioteca(); ir('historias'); Contos.ajustar(); return; }
         if (destino === 'cineminha')         { montarCineminha(); ir('cineminha'); ajustarGaleria(); return; }
-        if (destino === 'memoria-palavras')  { ir('memoria'); Memoria.iniciar('palavras'); return; }
-        if (destino === 'memoria-espaco')    { ir('memoria'); Memoria.iniciar('espaco'); return; }
-        if (destino === 'memoria-lara')      { ir('memoria'); Memoria.iniciar('lara'); return; }
-        if (destino === 'damas-app')         { ir('damas'); Damas.iniciar('app', true); return; }
-        if (destino === 'damas-dois')        { ir('damas'); Damas.iniciar('dois', true); return; }
+        if (destino === 'memoria-palavras') { ir('memoria'); Cena.abrir('memoria', function () { Memoria.iniciar('palavras'); }); return; }
+        if (destino === 'memoria-espaco') { ir('memoria'); Cena.abrir('memoria', function () { Memoria.iniciar('espaco'); }); return; }
+        if (destino === 'memoria-lara') { ir('memoria'); Cena.abrir('memoria', function () { Memoria.iniciar('lara'); }); return; }
+        if (destino === 'damas-app') { ir('damas'); Cena.abrir('damas', function () { Damas.iniciar('app', true); }); return; }
+        if (destino === 'damas-dois') { ir('damas'); Cena.abrir('damas', function () { Damas.iniciar('dois', true); }); return; }
         /* ir() primeiro: o palco precisa estar na tela pra ser medido */
         if (destino === 'corrida')           { ir('corrida'); Corrida.iniciar(); return; }
         if (destino === 'maiuscula-menu')    { Traco.montarGrade('maiuscula'); ir('cursiva-menu'); return; }
@@ -816,6 +817,7 @@ var App = (function () {
     Memoria.ligar();
     Damas.ligar();
     Corrida.ligar();
+    Cena.ligar();
     Traco.ligar();
     Silabario.ligar();
     Jogo.pintarEstrelas();

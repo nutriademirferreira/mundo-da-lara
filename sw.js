@@ -1,7 +1,7 @@
 /* Service worker — o app abre offline e se atualiza sozinho.
    Estratégia: entrega o que está em cache na hora (rápido pra criança)
    e, em paralelo, baixa a versão nova pro próximo abrir. */
-var CACHE = 'mundo-da-lara-v51';
+var CACHE = 'mundo-da-lara-v52';
 var ARQUIVOS = [
   './',
   'index.html',
@@ -14,7 +14,7 @@ var ARQUIVOS = [
   'js/velha.js',
   'js/memoria.js',
   'js/damas.js',
-  'js/corrida.js',
+  'js/corrida.js', 'js/cenas.js',
   'img/corrida/unicornio.webp', 'img/corrida/passaro.webp', 'img/corrida/tartaruga.webp', 'img/corrida/abelha.webp',
   'img/corrida/cachorro.webp', 'img/corrida/praia-cenario.webp', 'img/corrida/praia-chao.webp',
   'img/corrida/doces-cenario.webp', 'img/corrida/doces-chao.webp',
