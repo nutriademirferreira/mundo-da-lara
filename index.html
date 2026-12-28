@@ -447,16 +447,25 @@
     <div class="corrida-giro" id="corrida-giro">
       <div class="corrida-palco" id="corrida-palco">
         <div class="corrida-ceu" aria-hidden="true"></div>
+        <!-- enfeite que não é obstáculo: fica LONGE e pequeno de propósito,
+             pra ela nunca achar que precisa desviar dele -->
+        <div class="corrida-sol" aria-hidden="true"></div>
         <div class="corrida-nuvens" aria-hidden="true"></div>
+        <div class="corrida-balao" aria-hidden="true"></div>
+        <div class="corrida-bando" aria-hidden="true"></div>
         <div class="corrida-morros" aria-hidden="true"></div>
+        <div class="corrida-arvores" aria-hidden="true"></div>
         <div class="corrida-chao" aria-hidden="true"></div>
         <span class="corrida-sombra" id="corrida-sombra" aria-hidden="true"></span>
         <div class="corrida-lara" id="corrida-lara" aria-hidden="true">
           <div class="corrida-lara__corpo">
             <img class="corrida-lara__corre" src="img/lara-espaco2.webp" alt="" draggable="false">
             <img class="corrida-lara__pula" src="img/lara-festa.webp" alt="" draggable="false">
+            <!-- a rasteira: a figura do pulo deitada pra trás -->
+            <img class="corrida-lara__desliza" src="img/lara-festa.webp" alt="" draggable="false">
           </div>
         </div>
+        <div class="corrida-frente" aria-hidden="true"></div>
         <p class="corrida-aviso" id="corrida-aviso" aria-live="polite" hidden></p>
         <!-- a mãozinha que ensina o gesto: só nos dois primeiros obstáculos -->
         <div class="corrida-mao" id="corrida-mao" aria-hidden="true" hidden><span>👆</span></div>

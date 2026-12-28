@@ -1560,7 +1560,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .corrida-palco{
   position:absolute;inset:0;overflow:hidden;
   touch-action:none;user-select:none;-webkit-user-select:none;
-  --longe:0px;--morro:0px;--perto:0px;
+  --longe:0px;--morro:0px;--meio:0px;--perto:0px;--frente:0px;
 }
 .corrida-hud{position:absolute;z-index:7;top:10px;left:calc(var(--borda-e) + 12px);right:calc(var(--borda-d) + 14px);
   display:flex;align-items:center;gap:14px;pointer-events:none}
@@ -1568,7 +1568,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .corrida-hud .corrida-trilha__fio{max-width:46%;margin:0 auto}
 .corrida-hud__estrelas{flex:0 0 auto;font-size:17px;font-weight:900;color:var(--ink);
   background:rgba(255,255,255,.85);padding:7px 12px 7px 8px;border-radius:999px}
-.corrida-ceu,.corrida-nuvens,.corrida-morros,.corrida-chao{position:absolute;left:0;right:0;pointer-events:none}
+.corrida-ceu,.corrida-nuvens,.corrida-morros,.corrida-arvores,.corrida-chao,.corrida-frente{position:absolute;left:0;right:0;pointer-events:none}
 .corrida-ceu{top:0;bottom:0;background:linear-gradient(180deg,#8FD3FF 0%,#C9ECFF 48%,#FFE9F3 78%)}
 .corrida-nuvens{top:6%;height:38%;background-repeat:repeat-x;background-size:auto 100%;
   background-position:var(--longe) 0;
@@ -1588,12 +1588,22 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   transform-origin:50% 100%;will-change:transform}
 .corrida-lara__corpo{height:100%;transform-origin:50% 100%;transition:transform .12s ease-out}
 .corrida-lara img{height:100%;width:auto;display:block;filter:drop-shadow(0 4px 6px rgba(43,27,84,.25))}
-.corrida-lara__pula{display:none!important}
+.corrida-lara__pula,.corrida-lara__desliza{display:none!important}
 .corrida-lara.is-pulo .corrida-lara__corre{display:none}
 .corrida-lara.is-pulo .corrida-lara__pula{display:block!important}
 .corrida-palco.is-correndo .corrida-lara__corpo{animation:corridaPasso .36s ease-in-out infinite}
 .corrida-palco.is-correndo .corrida-lara.is-pulo .corrida-lara__corpo{animation:none}
-.corrida-palco .corrida-lara.is-baixa .corrida-lara__corpo{animation:none;transform:scale(1.08,.54)}
+/* A RASTEIRA. A figura do pulo deitada pra tras, com os pes na frente.
+   Nao e a figura de correr achatada: aquilo desfigurava o rosto dela. */
+.corrida-lara.is-baixa .corrida-lara__corre{display:none}
+.corrida-lara.is-baixa .corrida-lara__desliza{display:block!important}
+.corrida-palco .corrida-lara.is-baixa .corrida-lara__corpo{
+  animation:corridaRasteira .16s ease-out forwards}
+@keyframes corridaRasteira{
+  from{transform:translate(0,0) rotate(0deg) scale(1)}
+  to{transform:translate(var(--rx,58%),var(--ry,-9%)) rotate(-68deg) scale(.92)}
+}
+.corrida-palco .corrida-lara.is-pouso .corrida-lara__corpo{animation:none;transform:scale(1.07,.92)}
 .corrida-palco .corrida-lara.is-pronta .corrida-lara__corpo{animation:none;transform:scale(1.07,.84)}
 .corrida-lara.is-festa .corrida-lara__corpo{animation:corridaFesta .5s ease-in-out infinite}
 @keyframes corridaPasso{
@@ -1614,13 +1624,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   filter:drop-shadow(0 3px 0 rgba(43,27,84,.25));animation:corridaSeta .5s ease-in-out infinite}
 .corrida-obst--baixo .corrida-seta{bottom:100%;margin-bottom:6px}
 .corrida-obst--alto .corrida-seta{bottom:100%;margin-bottom:-12px;z-index:1}
+.corrida-obst--ar .corrida-seta{bottom:100%;margin-bottom:4px}
 @keyframes corridaSeta{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .corrida-obst--chegada{z-index:1}
 .corrida-obst--chegada svg{width:100%;height:100%}
 /* esbarrou: o obstaculo sai do caminho rolando. Quem anima sao os filhos,
    porque o transform do proprio obstaculo e do laco do jogo */
 .corrida-obst--baixo.is-batido>*{animation:corridaRola .7s ease-out forwards}
-.corrida-obst--alto.is-batido>*{animation:corridaSobe .6s ease-out forwards}
+.corrida-obst--alto.is-batido>*,.corrida-obst--ar.is-batido>*{animation:corridaSobe .6s ease-out forwards}
 @keyframes corridaRola{to{transform:translate(40px,-60px) rotate(200deg);opacity:0}}
 @keyframes corridaSobe{to{transform:translateY(-70px) rotate(-10deg);opacity:0}}
 
@@ -1671,3 +1682,58 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .corrida-festa{position:absolute;z-index:6;top:-40px;pointer-events:none;font-weight:400;
   animation:corridaCai 2s ease-in forwards}
 @keyframes corridaCai{to{transform:translateY(110vmax) rotate(300deg)}}
+
+/* ---------- corrida: cenario vivo ---------- */
+/* o que enfeita e nao e obstaculo fica longe, pequeno e claro */
+.corrida-sol{position:absolute;top:3%;right:5%;height:29%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFF6C2 0 22%,#FFD95A 23% 35%,transparent 36%)}
+.corrida-sol::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,226,120,.55) 0 9deg,transparent 9deg 30deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 40%,#000 42% 66%,transparent 68%);
+          mask:radial-gradient(circle,transparent 0 40%,#000 42% 66%,transparent 68%);
+  animation:spinSlow 26s linear infinite}
+.corrida-balao{position:absolute;top:15%;left:100%;height:15%;aspect-ratio:3/4;pointer-events:none;opacity:.9;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 80'%3E%3Cpath d='M30 2a26 26 0 0 1 26 26c0 14-14 24-18 32H22C18 52 4 42 4 28A26 26 0 0 1 30 2z' fill='%23FF8FB8'/%3E%3Cpath d='M30 2c8 6 10 16 10 26s-2 24-4 32h-12c-2-8-4-22-4-32S22 8 30 2z' fill='%23FFD35C'/%3E%3Cpath d='M23 60l2 8M37 60l-2 8' stroke='%238A5524' stroke-width='1.5'/%3E%3Crect x='23' y='68' width='14' height='10' rx='2' fill='%23B9773F'/%3E%3C/svg%3E");
+  animation:corridaPassa 46s linear infinite}
+.corrida-bando{position:absolute;top:30%;left:100%;height:6%;aspect-ratio:4/1;pointer-events:none;opacity:.55;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'%3E%3Cg fill='none' stroke='%235B6FA8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 14q8-10 14 0 6-10 14 0'/%3E%3Cpath d='M48 24q7-9 12 0 5-9 12 0'/%3E%3Cpath d='M86 10q7-9 12 0 5-9 12 0'/%3E%3C/g%3E%3C/svg%3E");
+  animation:corridaPassa 23s linear infinite -9s}
+@keyframes corridaPassa{to{transform:translateX(-140vmax)}}
+.corrida-arvores{bottom:18%;height:38%;background-repeat:repeat-x;background-size:auto 100%;
+  background-position:var(--meio) 0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 160'%3E%3Crect x='86' y='96' width='14' height='64' rx='5' fill='%238A5524'/%3E%3Ccircle cx='93' cy='66' r='44' fill='%2343B67C'/%3E%3Ccircle cx='70' cy='86' r='28' fill='%234CC38A'/%3E%3Ccircle cx='118' cy='84' r='30' fill='%2339A56F'/%3E%3Cg fill='%23FF8FB8'%3E%3Ccircle cx='80' cy='56' r='5'/%3E%3Ccircle cx='110' cy='70' r='5'/%3E%3Ccircle cx='96' cy='38' r='5'/%3E%3C/g%3E%3Cg fill='%23F4E3C3' stroke='%23C9A46B' stroke-width='2'%3E%3Crect x='250' y='118' width='10' height='42' rx='3'/%3E%3Crect x='290' y='118' width='10' height='42' rx='3'/%3E%3Crect x='330' y='118' width='10' height='42' rx='3'/%3E%3Crect x='370' y='118' width='10' height='42' rx='3'/%3E%3Crect x='240' y='128' width='150' height='8' rx='3'/%3E%3C/g%3E%3Crect x='492' y='84' width='16' height='76' rx='6' fill='%238A5524'/%3E%3Cpath d='M500 8l40 84h-80z' fill='%2339A56F'/%3E%3Cpath d='M500 44l48 72h-96z' fill='%2343B67C'/%3E%3C/svg%3E")}
+.corrida-chao::before{content:"";position:absolute;left:0;right:0;top:22%;bottom:0;background-repeat:repeat-x;background-size:auto 100%;
+  background-position:var(--perto) 0;opacity:.8;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60'%3E%3Cg fill='%23E2C285'%3E%3Cellipse cx='30' cy='14' rx='9' ry='4'/%3E%3Cellipse cx='120' cy='46' rx='12' ry='5'/%3E%3Cellipse cx='214' cy='20' rx='7' ry='3'/%3E%3Cellipse cx='270' cy='50' rx='9' ry='4'/%3E%3C/g%3E%3C/svg%3E")}
+/* a beirada da frente passa mais rapido que o chao e por cima dos pes: e o
+   que da a sensacao de camera. Baixinha, pra nao esconder obstaculo */
+.corrida-frente{bottom:-1px;height:10%;z-index:4;background-repeat:repeat-x;background-size:auto 100%;
+  background-position:var(--frente) 0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 50'%3E%3Cg fill='%2343B67C'%3E%3Cpath d='M20 50q2-26 10-34 2 18 4 34zM34 50q6-20 16-24-4 14-6 24zM196 50q2-22 9-30 2 16 4 30zM208 50q5-16 14-20-4 12-5 20z'/%3E%3C/g%3E%3Cg%3E%3Cpath d='M118 50V26' stroke='%2339A56F' stroke-width='3'/%3E%3Ccircle cx='118' cy='20' r='9' fill='%23FF8FB8'/%3E%3Ccircle cx='118' cy='20' r='4' fill='%23FFE07A'/%3E%3Cpath d='M296 50V30' stroke='%2339A56F' stroke-width='3'/%3E%3Ccircle cx='296' cy='24' r='8' fill='%23C59BFF'/%3E%3Ccircle cx='296' cy='24' r='3.5' fill='%23FFE07A'/%3E%3C/g%3E%3C/svg%3E")}
+
+.corrida-po{position:absolute;z-index:2;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.8);
+  animation:corridaPo .5s ease-out forwards}
+.corrida-po--forte{background:rgba(238,214,160,.9);animation-duration:.6s}
+@keyframes corridaPo{from{transform:translate(0,0) scale(.6);opacity:.9}to{transform:translate(-190%,-90%) scale(1.9);opacity:0}}
+
+/* ---------- corrida: os bichos se mexem ---------- */
+.corrida-obst--ar .corrida-pendente{position:absolute;inset:0}
+.corrida-obst--ar .corrida-pendente>svg:not(.corrida-seta){width:100%;height:100%}
+.corrida-obst--voa .corrida-pendente{animation:corridaVoa .5s ease-in-out infinite alternate}
+@keyframes corridaVoa{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
+.corrida-obst--trota>svg:not(.corrida-seta){animation:corridaTrota .26s ease-in-out infinite alternate}
+@keyframes corridaTrota{from{transform:translateY(0) rotate(2deg)}to{transform:translateY(-7%) rotate(-3deg)}}
+.c-perna,.c-asa,.c-zum,.c-rabo{transform-box:fill-box}
+.c-perna{transform-origin:50% 0;animation:cPerna .26s ease-in-out infinite alternate}
+.c-perna--b{animation-direction:alternate-reverse}
+@keyframes cPerna{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+.c-asa{transform-origin:10% 100%;animation:cAsa .18s ease-in-out infinite alternate}
+@keyframes cAsa{from{transform:scaleY(1)}to{transform:scaleY(-.6)}}
+.c-zum{transform-origin:50% 100%;animation:cZum .07s linear infinite alternate}
+@keyframes cZum{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+.c-rabo{transform-origin:0 0;animation:cRabo .3s ease-in-out infinite alternate}
+@keyframes cRabo{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+.c-abelha{animation:cAbelha .5s ease-in-out infinite alternate}
+.c-abelha--2{animation-delay:-.25s}
+.c-abelha--3{animation-delay:-.4s}
+@keyframes cAbelha{from{transform:translateY(-6px)}to{transform:translateY(6px)}}

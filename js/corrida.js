@@ -26,7 +26,15 @@
      corrida continua, e só aquela estrelinha não vem.
 
    Sem arte nova da Lara: ela corre com "lara-espaco2" (de braços
-   abertos), pula com "lara-festa" e os obstáculos são SVG daqui.
+   abertos) e pula com "lara-festa". A RASTEIRA é a mesma figura do
+   pulo deitada pra trás — pernas na frente, braços pra trás, rindo —
+   com poeira saindo do pé. (A primeira versão achatava a figura de
+   correr e desfigurava o rosto dela: não volte pra isso.)
+
+   Os obstáculos são SVG daqui, e metade deles é BICHO que se mexe:
+   tartaruga e unicorninho pelo chão, passarinho e abelhas pelo ar.
+   Bicho vem mais rápido que o chão, porque anda com as próprias
+   pernas — por isso cada obstáculo tem a sua velocidade (o.v).
 
    Não há setTimeout no jogo: contagem, espera entre obstáculos e
    a tela de chegada correm todos pelo relógio do próprio laço, e
@@ -112,6 +120,76 @@ var Corrida = (function () {
       '<path d="M14 26 h26 l-13 34z" fill="#FF8FB8"/><path d="M48 26 h26 l-13 34z" fill="#FFD35C"/>' +
       '<path d="M82 26 h26 l-13 34z" fill="#7CC8FF"/><path d="M116 26 h26 l-13 34z" fill="#5BE7BC"/></g></svg>'
   ];
+  /* ---------- os bichos: partes com classe c-* se mexem pelo CSS ---------- */
+  var TARTARUGA =
+    '<svg viewBox="0 0 120 90" aria-hidden="true">' +
+      '<path d="M104 70 l14 4 -14 6z" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3" stroke-linejoin="round"/>' +
+      '<g class="c-perna c-perna--a"><rect x="30" y="64" width="16" height="24" rx="7" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3"/></g>' +
+      '<g class="c-perna c-perna--b"><rect x="78" y="64" width="16" height="24" rx="7" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3"/></g>' +
+      '<path d="M22 72 a42 42 0 0 1 84 0z" fill="#3FA66B" stroke="#1E6E45" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M46 72 l8 -22 h20 l8 22 M54 50 l-8 -12 M74 50 l8 -12" fill="none" stroke="#1E6E45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="15" cy="58" r="13" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3"/>' +
+      '<circle cx="10" cy="55" r="2.8" fill="#2B1B54"/><path d="M7 63 q5 4 10 0" fill="none" stroke="#2B1B54" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="19" cy="62" r="3" fill="#FF8FB8" opacity=".7"/></svg>';
+  var UNICORNIO =
+    '<svg viewBox="0 0 150 120" aria-hidden="true">' +
+      '<g class="c-rabo"><path d="M120 56 q30 -8 26 34 q-10 -14 -24 -16z" fill="#FF8FB8"/>' +
+        '<path d="M120 62 q20 0 20 26 q-8 -10 -18 -12z" fill="#7CC8FF"/><path d="M120 66 q12 2 12 18 q-6 -6 -12 -8z" fill="#FFD35C"/></g>' +
+      '<g class="c-perna c-perna--b"><rect x="106" y="72" width="11" height="42" rx="5" fill="#EDE6FB" stroke="#B9A7E8" stroke-width="3"/><rect x="106" y="106" width="11" height="9" rx="3" fill="#B9A7E8"/></g>' +
+      '<g class="c-perna c-perna--a"><rect x="62" y="72" width="11" height="42" rx="5" fill="#EDE6FB" stroke="#B9A7E8" stroke-width="3"/><rect x="62" y="106" width="11" height="9" rx="3" fill="#B9A7E8"/></g>' +
+      '<ellipse cx="86" cy="64" rx="42" ry="24" fill="#fff" stroke="#B9A7E8" stroke-width="3"/>' +
+      '<g class="c-perna c-perna--a"><rect x="94" y="74" width="11" height="42" rx="5" fill="#fff" stroke="#B9A7E8" stroke-width="3"/><rect x="94" y="108" width="11" height="9" rx="3" fill="#FF8FB8"/></g>' +
+      '<g class="c-perna c-perna--b"><rect x="50" y="74" width="11" height="42" rx="5" fill="#fff" stroke="#B9A7E8" stroke-width="3"/><rect x="50" y="108" width="11" height="9" rx="3" fill="#FF8FB8"/></g>' +
+      '<path d="M40 34 L62 50 L60 78 L34 52z" fill="#fff" stroke="#B9A7E8" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M18 24 L8 0 L30 20z" fill="#FFD35C" stroke="#C98F00" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M36 16 l6 -12 4 14z" fill="#fff" stroke="#B9A7E8" stroke-width="3" stroke-linejoin="round"/>' +
+      '<ellipse cx="26" cy="38" rx="20" ry="15" transform="rotate(-18 26 38)" fill="#fff" stroke="#B9A7E8" stroke-width="3"/>' +
+      '<path d="M34 16 q16 0 20 14 q10 4 8 20 q-10 -4 -14 -12 q-10 -4 -14 -22z" fill="#FF8FB8"/>' +
+      '<path d="M42 20 q10 2 12 12 q6 4 6 12 q-8 -4 -10 -10 q-6 -4 -8 -14z" fill="#C59BFF"/>' +
+      '<circle cx="20" cy="35" r="3.2" fill="#2B1B54"/><circle cx="12" cy="46" r="3.5" fill="#FF8FB8" opacity=".7"/>' +
+      '<path d="M8 44 q3 3 7 1" fill="none" stroke="#2B1B54" stroke-width="2" stroke-linecap="round"/></svg>';
+  var PASSARO =
+    '<svg viewBox="0 0 120 84" aria-hidden="true">' +
+      '<path d="M90 46 l26 -12 -6 14 8 10z" fill="#3D8FE0" stroke="#2F6FB8" stroke-width="3" stroke-linejoin="round"/>' +
+      '<ellipse cx="60" cy="48" rx="36" ry="26" fill="#5AA9F2" stroke="#2F6FB8" stroke-width="3"/>' +
+      '<ellipse cx="52" cy="57" rx="21" ry="13" fill="#DDF0FF"/>' +
+      '<path d="M27 44 L5 50 L28 57z" fill="#FFB23E" stroke="#C98F00" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="41" cy="39" r="7" fill="#fff"/><circle cx="39" cy="39" r="3.4" fill="#2B1B54"/>' +
+      '<circle cx="34" cy="52" r="4" fill="#FF8FB8" opacity=".7"/>' +
+      '<g class="c-asa"><path d="M54 44 q12 -40 44 -34 q-6 26 -28 38z" fill="#3D8FE0" stroke="#2F6FB8" stroke-width="3" stroke-linejoin="round"/></g></svg>';
+  function abelha(x, y, n) {
+    return '<g transform="translate(' + x + ' ' + y + ')"><g class="c-abelha c-abelha--' + n + '">' +
+      '<ellipse class="c-zum" cx="2" cy="-13" rx="9" ry="12" fill="#fff" stroke="#8B79C9" stroke-width="2" opacity=".9"/>' +
+      '<ellipse class="c-zum" cx="13" cy="-12" rx="8" ry="11" fill="#fff" stroke="#8B79C9" stroke-width="2" opacity=".9"/>' +
+      '<ellipse cx="4" cy="0" rx="19" ry="13" fill="#FFD35C" stroke="#2B1B54" stroke-width="2.5"/>' +
+      '<path d="M2 -12 v24 M12 -11 v22" stroke="#2B1B54" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="-8" cy="-2" r="2.6" fill="#2B1B54"/><path d="M-12 4 q3 3 6 1" fill="none" stroke="#2B1B54" stroke-width="1.8" stroke-linecap="round"/>' +
+      '</g></g>';
+  }
+  var ABELHAS = '<svg viewBox="0 0 150 84" aria-hidden="true">' + abelha(28, 34, 1) + abelha(78, 58, 2) + abelha(122, 32, 3) + '</svg>';
+
+  /* A lista de cada gesto. O primeiro de cada uma é o da AULA: parado e
+     simples, pra seta não disputar atenção com bicho se mexendo.
+       alt  = altura em relação à Lara     prop = largura / altura
+       larg = largura em relação à Lara    vel  = quanto mais rápido que o chão
+       pendura = vem em cordas do alto     classe = animação do conjunto */
+  var FIGURAS = {
+    pula: [
+      { arte: BAIXOS[0], alt: 0.34, prop: 4 / 3 },
+      { arte: BAIXOS[1], alt: 0.34, prop: 4 / 3 },
+      { arte: BAIXOS[2], alt: 0.34, prop: 4 / 3 },
+      { arte: TARTARUGA, alt: 0.34, prop: 4 / 3, vel: 1.12 },
+      { arte: UNICORNIO, alt: 0.46, prop: 150 / 120, vel: 1.28, classe: 'corrida-obst--trota' }
+    ],
+    abaixa: [
+      { arte: ALTOS[1], larg: 0.82, pendura: true },
+      { arte: ALTOS[0], larg: 0.82, pendura: true },
+      { arte: ALTOS[2], larg: 0.82, pendura: true },
+      { arte: PASSARO, larg: 0.52, prop: 120 / 84, vel: 1.3, classe: 'corrida-obst--voa' },
+      { arte: ABELHAS, larg: 0.74, prop: 150 / 84, vel: 1.15, classe: 'corrida-obst--voa' }
+    ]
+  };
+
   var CHEGADA =
     '<svg viewBox="0 0 120 200" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
       '<rect x="12" y="20" width="9" height="180" rx="4" fill="#fff" stroke="#2B1B54" stroke-width="3"/>' +
@@ -139,10 +217,10 @@ var Corrida = (function () {
     e.chao = Math.round(A * 0.12);                         /* onde os pés pisam, a partir de baixo */
     e.hLara = Math.max(96, Math.min(A * 0.46, 300));
     e.xLara = Math.round(L * 0.24);                        /* centro dela */
-    e.v = L * (0.34 + 0.04 * nivel);                       /* px por segundo */
+    e.v0 = L * (0.34 + 0.04 * nivel);                      /* px por segundo, na largada */
+    if (!e.v) e.v = e.v0;
     e.pico = e.hLara * 0.9;
-    e.hBaixo = e.hLara * 0.34;                             /* altura do que se pula */
-    e.vaoAlto = e.hLara * 0.60;                            /* por baixo disso só abaixada */
+    e.vaoAlto = e.hLara * 0.72;                            /* por baixo disso só de rasteira */
     var lara = $('#corrida-lara');
     lara.style.height = Math.round(e.hLara) + 'px';
     lara.style.left = e.xLara + 'px';
@@ -176,12 +254,13 @@ var Corrida = (function () {
       tipos: sortearTipos(), proximo: 0, obst: null, chegada: null,
       resolvidos: 0, limpos: 0, andado: 0, intervalo: 0, fim: 0,
       modo: 'chao', tPulo: 0, tBaixa: 0, guardado: false, y: 0, tropeco: 0,
-      parado: false, aula: { pula: jaAprendeu, abaixa: jaAprendeu }
+      parado: false, aula: { pula: jaAprendeu, abaixa: jaAprendeu },
+      baralho: { pula: [], abaixa: [] }, po: 0, pouso: 0
     };
     segurando = false;
 
     var palco = $('#corrida-palco');
-    Array.prototype.slice.call(palco.querySelectorAll('.corrida-obst, .corrida-brilho, .corrida-festa')).forEach(function (o) { o.remove(); });
+    Array.prototype.slice.call(palco.querySelectorAll('.corrida-obst, .corrida-brilho, .corrida-festa, .corrida-po')).forEach(function (o) { o.remove(); });
     $('#corrida-fim').hidden = true;
     $('#corrida-aviso').hidden = true;
     $('#corrida-fio').style.width = '0%';
@@ -240,28 +319,66 @@ var Corrida = (function () {
     lara.classList.toggle('is-festa', nome === 'festa');
   }
 
+  /* poeirinha no pé: correndo, pousando e, bem mais, na rasteira */
+  function poeira(qtd, forte) {
+    var palco = $('#corrida-palco');
+    for (var i = 0; i < qtd; i++) {
+      var p = document.createElement('i');
+      p.className = 'corrida-po' + (forte ? ' corrida-po--forte' : '');
+      var t = e.hLara * (0.05 + Math.random() * (forte ? 0.09 : 0.05));
+      p.style.width = p.style.height = t.toFixed(0) + 'px';
+      p.style.left = (e.xLara + e.hLara * (forte ? 0.28 : -0.08) + (Math.random() - 0.5) * e.hLara * 0.16).toFixed(0) + 'px';
+      p.style.bottom = (e.chao - 4 + Math.random() * e.hLara * 0.05).toFixed(0) + 'px';
+      p.addEventListener('animationend', function (ev) { ev.target.remove(); });
+      palco.appendChild(p);
+    }
+  }
+
+  /* tira a próxima figura de um baralho embaralhado: todas aparecem antes
+     de alguma repetir, e a mesma nunca vem duas vezes seguidas */
+  function sortearFigura(tipo, ensina) {
+    var lista = FIGURAS[tipo];
+    if (ensina) return lista[0];
+    var b = e.baralho[tipo];
+    if (!b.length) {
+      b = Jogo.embaralhar(lista.map(function (f, i) { return i; }));
+      if (b[b.length - 1] === e.ultima && b.length > 1) b.unshift(b.pop());
+      e.baralho[tipo] = b;
+    }
+    e.ultima = b.pop();
+    return lista[e.ultima];
+  }
+
   function novoObstaculo(tipo) {
     var el = document.createElement('div');
-    var arte, larg, alt;
+    var larg, alt;
     var ensina = !e.aula[tipo];            /* seta só enquanto ela não aprendeu este gesto */
+    var f = sortearFigura(tipo, ensina);
     if (tipo === 'pula') {
-      alt = e.hBaixo; larg = alt * 4 / 3;
-      arte = BAIXOS[Math.floor(Math.random() * BAIXOS.length)];
+      alt = e.hLara * f.alt; larg = alt * f.prop;
       el.className = 'corrida-obst corrida-obst--baixo';
       el.style.bottom = e.chao + 'px';
       el.style.height = Math.round(alt) + 'px';
-      el.innerHTML = (ensina ? SETA_CIMA : '') + arte;
-    } else {
-      larg = e.hLara * 0.82;
+      el.innerHTML = (ensina ? SETA_CIMA : '') + f.arte;
+    } else if (f.pendura) {
+      larg = e.hLara * f.larg; alt = 0;
       el.className = 'corrida-obst corrida-obst--alto';
       el.style.height = Math.round(e.A - e.chao - e.vaoAlto) + 'px';
       el.innerHTML = '<span class="corrida-corda"></span><span class="corrida-corda corrida-corda--2"></span>' +
-                     '<div class="corrida-pendente">' + (ensina ? SETA_BAIXO : '') +
-                     ALTOS[Math.floor(Math.random() * ALTOS.length)] + '</div>';
+                     '<div class="corrida-pendente">' + (ensina ? SETA_BAIXO : '') + f.arte + '</div>';
+    } else {
+      /* bicho que voa: sem corda, na altura do rosto dela */
+      larg = e.hLara * f.larg; alt = larg / f.prop;
+      el.className = 'corrida-obst corrida-obst--ar';
+      el.style.bottom = Math.round(e.chao + e.vaoAlto) + 'px';
+      el.style.height = Math.round(alt) + 'px';
+      el.innerHTML = '<div class="corrida-pendente">' + (ensina ? SETA_BAIXO : '') + f.arte + '</div>';
     }
+    if (f.classe) el.className += ' ' + f.classe;
     el.style.width = Math.round(larg) + 'px';
     $('#corrida-palco').appendChild(el);
-    return { tipo: tipo, el: el, larg: larg, x: e.L + larg, meia: larg * (tipo === 'pula' ? 0.24 : 0.30),
+    return { tipo: tipo, el: el, larg: larg, alt: alt, vel: f.vel || 1, v: e.v * (f.vel || 1),
+             x: e.L + larg, meia: larg * (tipo === 'pula' ? 0.24 : 0.30),
              ensina: ensina, falou: false, bateu: false, resolvido: false };
   }
 
@@ -286,7 +403,7 @@ var Corrida = (function () {
     if (e.modo === 'baixa') return;                        /* abaixada não pula: um gesto por vez */
     var o = e.obst;
     if (o && !o.resolvido && o.tipo === 'pula') {
-      var falta = (o.x - e.xLara) / e.v;                   /* segundos até ficarem alinhadas */
+      var falta = (o.x - e.xLara) / o.v;                   /* segundos até ficarem alinhadas */
       if (falta > T_PULO / 2 && falta <= T_PULO / 2 + GUARDA) {
         e.guardado = true; pose('pronta'); Som.tocar('toque');
         return;
@@ -305,7 +422,7 @@ var Corrida = (function () {
       e.parado = false; mao(null);
     }
     e.guardado = false;
-    if (e.modo !== 'baixa') Som.tocar('toque');
+    if (e.modo !== 'baixa') { Som.tocar('zap'); poeira(4, true); }
     e.modo = 'baixa'; e.tBaixa = T_BAIXA;
     pose('baixa');
   }
@@ -340,28 +457,40 @@ var Corrida = (function () {
 
     /* --- correndo --- */
     if (e.parado) return;                  /* a aula segura o mundo até o gesto certo */
+    /* a corrida vai apertando o passo aos poucos: no fim está 18% mais rápida */
+    e.v = e.v0 * (1 + 0.18 * e.resolvidos / TOTAL);
     e.andado += e.v * dt;
     if (e.tropeco > 0) e.tropeco -= dt;
+    if (e.pouso > 0) { e.pouso -= dt; if (e.pouso <= 0) $('#corrida-lara').classList.remove('is-pouso'); }
+    e.po -= dt;
+    if (e.po <= 0 && e.modo !== 'pulo') {
+      if (e.modo === 'baixa') { poeira(2, true); e.po = 0.06; }
+      else { poeira(1, false); e.po = 0.2; }
+    }
 
     if (e.modo === 'pulo') {
       e.tPulo += dt;
       var t = e.tPulo / T_PULO;
-      if (t >= 1) { e.modo = 'chao'; e.y = 0; pose('chao'); }
+      if (t >= 1) {
+        e.modo = 'chao'; e.y = 0; pose('chao');
+        poeira(4, false); e.pouso = 0.16; $('#corrida-lara').classList.add('is-pouso');
+      }
       else e.y = 4 * e.pico * t * (1 - t);
     } else if (e.modo === 'baixa') {
       e.tBaixa -= dt;
       /* fica abaixada enquanto a coisa pendurada não passou — ela não
          precisa adivinhar quanto tempo segurar */
       var o2 = e.obst;
-      var vindo = o2 && o2.tipo === 'abaixa' && !o2.resolvido && (o2.x - e.xLara) / e.v < 1.9;
+      var vindo = o2 && o2.tipo === 'abaixa' && !o2.resolvido && (o2.x - e.xLara) / o2.v < 1.9;
       if (e.tBaixa <= 0 && !vindo && !segurando) { e.modo = 'chao'; pose('chao'); }
     }
 
     var o = e.obst;
     if (o) {
-      o.x -= e.v * dt;
+      o.v = e.v * o.vel;
+      o.x -= o.v * dt;
       var dx = o.x - e.xLara;
-      var falta = dx / e.v;
+      var falta = dx / o.v;
 
       /* só na aula: balão, voz e mãozinha. Depois dela o obstáculo vem calado */
       if (o.ensina && !o.falou && falta <= T_FALA) {
@@ -382,7 +511,7 @@ var Corrida = (function () {
       /* encontro: a faixa do meio dela contra a faixa do meio do obstáculo */
       var alcance = o.meia + e.hLara * 0.07;
       if (!o.bateu && !o.resolvido && Math.abs(dx) < alcance) {
-        var passou = o.tipo === 'pula' ? e.y > e.hBaixo * 0.78 : e.modo === 'baixa';
+        var passou = o.tipo === 'pula' ? e.y > o.alt * 0.78 : e.modo === 'baixa';
         if (!passou) esbarrar(o);
       }
       if (!o.resolvido && dx < -alcance) resolver(o);
@@ -487,7 +616,9 @@ var Corrida = (function () {
     var palco = $('#corrida-palco');
     palco.style.setProperty('--longe', (-e.andado * 0.12).toFixed(1) + 'px');
     palco.style.setProperty('--morro', (-e.andado * 0.35).toFixed(1) + 'px');
+    palco.style.setProperty('--meio', (-e.andado * 0.62).toFixed(1) + 'px');
     palco.style.setProperty('--perto', (-e.andado).toFixed(1) + 'px');
+    palco.style.setProperty('--frente', (-e.andado * 1.35).toFixed(1) + 'px');
 
     var lara = $('#corrida-lara');
     var giro = e.tropeco > 0 ? Math.sin(e.tropeco * 26) * 9 : 0;

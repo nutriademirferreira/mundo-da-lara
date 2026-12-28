@@ -64,7 +64,7 @@ Tudo é HTML/CSS/JS puro, sem build e sem dependência externa.
 | Trocar/incluir planeta ou curiosidade | `js/data-espaco.js` — lista `ASTROS` |
 | Criar palavra nova | `js/data-palavras.js` — lista `FASES` (palavra, posição da letra que some, 2 letras erradas, desenho). O sorteio se ajusta sozinho ao tamanho do banco |
 | Mudar quantas palavras saem por sessão | `js/game.js` — `POR_SESSAO` |
-| Mudar a corrida (quantos obstáculos, velocidade, tempo do pulo) | `js/corrida.js` — `TOTAL`, `T_PULO` e a conta de `e.v` em `medir()` |
+| Mudar a corrida (quantos obstáculos, velocidade, tempo do pulo) | `js/corrida.js` — `TOTAL`, a lista `FIGURAS` (obstáculos e bichos), `T_PULO` e a conta de `e.v` em `medir()` |
 | Mudar a dificuldade do jogo da velha | `js/velha.js` — a chance de jogada esperta em `jogadaDoApp()` (hoje 35%) |
 | Mudar as regras do quiz | `js/game.js` |
 | Mudar cor, tamanho de botão, layout | `css/style.css` |
