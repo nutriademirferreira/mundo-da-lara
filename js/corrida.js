@@ -31,10 +31,24 @@
    com poeira saindo do pé. (A primeira versão achatava a figura de
    correr e desfigurava o rosto dela: não volte pra isso.)
 
-   Os obstáculos são SVG daqui, e metade deles é BICHO que se mexe:
-   tartaruga e unicorninho pelo chão, passarinho e abelhas pelo ar.
+   Os obstáculos parados são SVG daqui; os BICHOS são imagens geradas
+   no Canva (img/corrida/), no mesmo 3D da Lara: tartaruga e
+   unicórnio pelo chão, passarinho e abelhas pelo ar.
    Bicho vem mais rápido que o chão, porque anda com as próprias
    pernas — por isso cada obstáculo tem a sua velocidade (o.v).
+
+   O QUE FAZ ELA VOLTAR (tudo aqui dentro, nada pune):
+   - MUNDOS: Jardim, Praia e Corrida Doce. Cada chegada abre o
+     próximo, e o aparelho lembra em qual ela está;
+   - MIMOS no caminho (flor, concha, bala) pra pegar pulando e
+     deslizando;
+   - o ARCO-ÍRIS: pegou, ela monta no unicórnio por uns segundos e
+     os obstáculos viram brilho;
+   - SEQUÊNCIA: três limpos seguidos e ela ganha rastro e elogio;
+   - o CACHORRINHO corre atrás dela e cresce a cada corrida;
+   - o DIA passa: a corrida começa de manhã e chega de noite;
+   - ABERTURA com a placa do mundo e um botão de começar, e CHEGADA
+     com balões pra estourar.
 
    Não há setTimeout no jogo: contagem, espera entre obstáculos e
    a tela de chegada correm todos pelo relógio do próprio laço, e
@@ -64,10 +78,50 @@ var Corrida = (function () {
   /* ---------- as falas (regra 6: nascem aqui, em literais que o
      gerador de voz enxerga) ---------- */
   function falaPedido(tipo) { return tipo === 'pula' ? 'Pula!' : 'Abaixa!'; }
+
+  /* Os mundos. A ordem é a da viagem; "mimo" é o que ela cata no caminho. */
+  var MUNDOS = [
+    { id: 'jardim', nome: 'Jardim', mimo: '🌸',
+      abre: 'Bem-vinda ao Jardim, Lara!', fim: 'Você atravessou o Jardim!', convite: 'O próximo mundo é o Jardim!' },
+    { id: 'praia', nome: 'Praia', mimo: '🐚',
+      abre: 'Bem-vinda à Praia, Lara!', fim: 'Você atravessou a Praia!', convite: 'O próximo mundo é a Praia!' },
+    { id: 'doces', nome: 'Corrida Doce', mimo: '🍬',
+      abre: 'Bem-vinda à Corrida Doce, Lara!', fim: 'Você venceu a Corrida Doce!', convite: 'O próximo mundo é a Corrida Doce!' }
+  ];
+  /* Coleções: cada acontecimento tem várias falas e sai uma por vez, sem
+     repetir a anterior. Nenhuma aponta erro (regra 5). */
+  var FALAS = {
+    comecar: ['Toque na tela pra começar.'],
+    sequencia: ['Três seguidas!', 'Que demais, Lara!', 'Você está voando!', 'Uau, continua assim!', 'Ninguém segura a Lara!'],
+    esbarrao: ['Opa! Continua!', 'Não foi nada, vai!', 'Segue correndo!'],
+    montar: ['Upa, unicórnio!', 'Segura firme, Lara!', 'Vai, unicórnio!'],
+    meio: ['Falta pouco!', 'Já passou da metade!'],
+    noite: ['Olha, já é de noite!', 'As estrelas apareceram!'],
+    balao: ['Estoura os balões!']
+  };
+  var ultimaFala = {};
+  function dizer(grupo) {
+    var lista = FALAS[grupo], i = Math.floor(Math.random() * lista.length);
+    if (lista.length > 1 && i === ultimaFala[grupo]) i = (i + 1) % lista.length;
+    ultimaFala[grupo] = i;
+    Som.falar(lista[i]);
+  }
   function todasAsFalas() {
-    return ['Pula!', 'Abaixa!', 'Três', 'Dois', 'Um', 'Vai!',
-            'Deslize o dedo pra cima pra pular, e pra baixo pra abaixar.',
-            'Você chegou, Lara!', 'Parabéns, Lara! Você passou por tudo!'];
+    var t = ['Pula!', 'Abaixa!', 'Três', 'Dois', 'Um', 'Vai!',
+             'Deslize o dedo pra cima pra pular, e pra baixo pra abaixar.',
+             'Você chegou, Lara!', 'Parabéns, Lara! Você passou por tudo!'];
+    MUNDOS.forEach(function (m) { t.push(m.abre, m.fim, m.convite); });
+    Object.keys(FALAS).forEach(function (g) { t = t.concat(FALAS[g]); });
+    return t;
+  }
+
+  /* o que o aparelho lembra entre um dia e outro */
+  function lembrar(chave, valor) {
+    try {
+      if (valor === undefined) return parseInt(localStorage.getItem('lara.corrida.' + chave), 10) || 0;
+      localStorage.setItem('lara.corrida.' + chave, String(valor));
+    } catch (err) { /* modo privado: joga igual, só não lembra */ }
+    return valor || 0;
   }
 
   /* ---------- desenhos ---------- */
@@ -120,53 +174,10 @@ var Corrida = (function () {
       '<path d="M14 26 h26 l-13 34z" fill="#FF8FB8"/><path d="M48 26 h26 l-13 34z" fill="#FFD35C"/>' +
       '<path d="M82 26 h26 l-13 34z" fill="#7CC8FF"/><path d="M116 26 h26 l-13 34z" fill="#5BE7BC"/></g></svg>'
   ];
-  /* ---------- os bichos: partes com classe c-* se mexem pelo CSS ---------- */
-  var TARTARUGA =
-    '<svg viewBox="0 0 120 90" aria-hidden="true">' +
-      '<path d="M104 70 l14 4 -14 6z" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3" stroke-linejoin="round"/>' +
-      '<g class="c-perna c-perna--a"><rect x="30" y="64" width="16" height="24" rx="7" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3"/></g>' +
-      '<g class="c-perna c-perna--b"><rect x="78" y="64" width="16" height="24" rx="7" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3"/></g>' +
-      '<path d="M22 72 a42 42 0 0 1 84 0z" fill="#3FA66B" stroke="#1E6E45" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M46 72 l8 -22 h20 l8 22 M54 50 l-8 -12 M74 50 l8 -12" fill="none" stroke="#1E6E45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<circle cx="15" cy="58" r="13" fill="#8FDB8B" stroke="#2E7D4F" stroke-width="3"/>' +
-      '<circle cx="10" cy="55" r="2.8" fill="#2B1B54"/><path d="M7 63 q5 4 10 0" fill="none" stroke="#2B1B54" stroke-width="2" stroke-linecap="round"/>' +
-      '<circle cx="19" cy="62" r="3" fill="#FF8FB8" opacity=".7"/></svg>';
-  var UNICORNIO =
-    '<svg viewBox="0 0 150 120" aria-hidden="true">' +
-      '<g class="c-rabo"><path d="M120 56 q30 -8 26 34 q-10 -14 -24 -16z" fill="#FF8FB8"/>' +
-        '<path d="M120 62 q20 0 20 26 q-8 -10 -18 -12z" fill="#7CC8FF"/><path d="M120 66 q12 2 12 18 q-6 -6 -12 -8z" fill="#FFD35C"/></g>' +
-      '<g class="c-perna c-perna--b"><rect x="106" y="72" width="11" height="42" rx="5" fill="#EDE6FB" stroke="#B9A7E8" stroke-width="3"/><rect x="106" y="106" width="11" height="9" rx="3" fill="#B9A7E8"/></g>' +
-      '<g class="c-perna c-perna--a"><rect x="62" y="72" width="11" height="42" rx="5" fill="#EDE6FB" stroke="#B9A7E8" stroke-width="3"/><rect x="62" y="106" width="11" height="9" rx="3" fill="#B9A7E8"/></g>' +
-      '<ellipse cx="86" cy="64" rx="42" ry="24" fill="#fff" stroke="#B9A7E8" stroke-width="3"/>' +
-      '<g class="c-perna c-perna--a"><rect x="94" y="74" width="11" height="42" rx="5" fill="#fff" stroke="#B9A7E8" stroke-width="3"/><rect x="94" y="108" width="11" height="9" rx="3" fill="#FF8FB8"/></g>' +
-      '<g class="c-perna c-perna--b"><rect x="50" y="74" width="11" height="42" rx="5" fill="#fff" stroke="#B9A7E8" stroke-width="3"/><rect x="50" y="108" width="11" height="9" rx="3" fill="#FF8FB8"/></g>' +
-      '<path d="M40 34 L62 50 L60 78 L34 52z" fill="#fff" stroke="#B9A7E8" stroke-width="3" stroke-linejoin="round"/>' +
-      '<path d="M18 24 L8 0 L30 20z" fill="#FFD35C" stroke="#C98F00" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<path d="M36 16 l6 -12 4 14z" fill="#fff" stroke="#B9A7E8" stroke-width="3" stroke-linejoin="round"/>' +
-      '<ellipse cx="26" cy="38" rx="20" ry="15" transform="rotate(-18 26 38)" fill="#fff" stroke="#B9A7E8" stroke-width="3"/>' +
-      '<path d="M34 16 q16 0 20 14 q10 4 8 20 q-10 -4 -14 -12 q-10 -4 -14 -22z" fill="#FF8FB8"/>' +
-      '<path d="M42 20 q10 2 12 12 q6 4 6 12 q-8 -4 -10 -10 q-6 -4 -8 -14z" fill="#C59BFF"/>' +
-      '<circle cx="20" cy="35" r="3.2" fill="#2B1B54"/><circle cx="12" cy="46" r="3.5" fill="#FF8FB8" opacity=".7"/>' +
-      '<path d="M8 44 q3 3 7 1" fill="none" stroke="#2B1B54" stroke-width="2" stroke-linecap="round"/></svg>';
-  var PASSARO =
-    '<svg viewBox="0 0 120 84" aria-hidden="true">' +
-      '<path d="M90 46 l26 -12 -6 14 8 10z" fill="#3D8FE0" stroke="#2F6FB8" stroke-width="3" stroke-linejoin="round"/>' +
-      '<ellipse cx="60" cy="48" rx="36" ry="26" fill="#5AA9F2" stroke="#2F6FB8" stroke-width="3"/>' +
-      '<ellipse cx="52" cy="57" rx="21" ry="13" fill="#DDF0FF"/>' +
-      '<path d="M27 44 L5 50 L28 57z" fill="#FFB23E" stroke="#C98F00" stroke-width="2.5" stroke-linejoin="round"/>' +
-      '<circle cx="41" cy="39" r="7" fill="#fff"/><circle cx="39" cy="39" r="3.4" fill="#2B1B54"/>' +
-      '<circle cx="34" cy="52" r="4" fill="#FF8FB8" opacity=".7"/>' +
-      '<g class="c-asa"><path d="M54 44 q12 -40 44 -34 q-6 26 -28 38z" fill="#3D8FE0" stroke="#2F6FB8" stroke-width="3" stroke-linejoin="round"/></g></svg>';
-  function abelha(x, y, n) {
-    return '<g transform="translate(' + x + ' ' + y + ')"><g class="c-abelha c-abelha--' + n + '">' +
-      '<ellipse class="c-zum" cx="2" cy="-13" rx="9" ry="12" fill="#fff" stroke="#8B79C9" stroke-width="2" opacity=".9"/>' +
-      '<ellipse class="c-zum" cx="13" cy="-12" rx="8" ry="11" fill="#fff" stroke="#8B79C9" stroke-width="2" opacity=".9"/>' +
-      '<ellipse cx="4" cy="0" rx="19" ry="13" fill="#FFD35C" stroke="#2B1B54" stroke-width="2.5"/>' +
-      '<path d="M2 -12 v24 M12 -11 v22" stroke="#2B1B54" stroke-width="5" stroke-linecap="round"/>' +
-      '<circle cx="-8" cy="-2" r="2.6" fill="#2B1B54"/><path d="M-12 4 q3 3 6 1" fill="none" stroke="#2B1B54" stroke-width="1.8" stroke-linecap="round"/>' +
-      '</g></g>';
-  }
-  var ABELHAS = '<svg viewBox="0 0 150 84" aria-hidden="true">' + abelha(28, 34, 1) + abelha(78, 58, 2) + abelha(122, 32, 3) + '</svg>';
+  /* ---------- os bichos ---------- */
+  function bicho(nome) { return '<img class="c-bicho" src="img/corrida/' + nome + '.webp" alt="" draggable="false">'; }
+  var TARTARUGA = bicho('tartaruga'), UNICORNIO = bicho('unicornio'), PASSARO = bicho('passaro');
+  var ABELHAS = '<div class="c-enxame">' + bicho('abelha') + bicho('abelha') + bicho('abelha') + '</div>';
 
   /* A lista de cada gesto. O primeiro de cada uma é o da AULA: parado e
      simples, pra seta não disputar atenção com bicho se mexendo.
@@ -178,15 +189,15 @@ var Corrida = (function () {
       { arte: BAIXOS[0], alt: 0.34, prop: 4 / 3 },
       { arte: BAIXOS[1], alt: 0.34, prop: 4 / 3 },
       { arte: BAIXOS[2], alt: 0.34, prop: 4 / 3 },
-      { arte: TARTARUGA, alt: 0.34, prop: 4 / 3, vel: 1.12 },
-      { arte: UNICORNIO, alt: 0.46, prop: 150 / 120, vel: 1.28, classe: 'corrida-obst--trota' }
+      { arte: TARTARUGA, alt: 0.36, prop: 689 / 420, vel: 1.12, classe: 'corrida-obst--anda' },
+      { arte: UNICORNIO, alt: 0.5, prop: 608 / 420, vel: 1.28, classe: 'corrida-obst--trota' }
     ],
     abaixa: [
       { arte: ALTOS[1], larg: 0.82, pendura: true },
       { arte: ALTOS[0], larg: 0.82, pendura: true },
       { arte: ALTOS[2], larg: 0.82, pendura: true },
-      { arte: PASSARO, larg: 0.52, prop: 120 / 84, vel: 1.3, classe: 'corrida-obst--voa' },
-      { arte: ABELHAS, larg: 0.74, prop: 150 / 84, vel: 1.15, classe: 'corrida-obst--voa' }
+      { arte: PASSARO, larg: 0.6, prop: 487 / 420, vel: 1.3, classe: 'corrida-obst--voa' },
+      { arte: ABELHAS, larg: 0.9, prop: 2.1, vel: 1.15, classe: 'corrida-obst--voa' }
     ]
   };
 
@@ -225,6 +236,11 @@ var Corrida = (function () {
     lara.style.height = Math.round(e.hLara) + 'px';
     lara.style.left = e.xLara + 'px';
     lara.style.bottom = e.chao + 'px';
+    var pet = $('#corrida-pet');
+    e.hPet = e.hLara * (0.24 + 0.03 * Math.min(e.vezes, 6));     /* cresce a cada corrida */
+    pet.style.height = Math.round(e.hPet) + 'px';
+    pet.style.left = Math.round(e.xLara - e.hLara * 0.6) + 'px';
+    pet.style.bottom = e.chao + 'px';
     var sombra = $('#corrida-sombra');
     sombra.style.left = e.xLara + 'px';
     sombra.style.bottom = (e.chao - 6) + 'px';
@@ -249,8 +265,9 @@ var Corrida = (function () {
     cancelar();
     var meu = selo;
     e = {
-      fase: 'contagem', relogio: 0, passo: -1,
-      espera: jaExplicou ? 0.5 : 4.6,      /* a explicação falada leva uns 4 s */
+      fase: 'abertura', relogio: 0, passo: -1, espera: 0,
+      mundo: lembrar('mundo') % MUNDOS.length, vezes: lembrar('vezes'),
+      itens: [], mimos: 0, seq: 0, montada: 0, arco: false, petY: 0, faisca: 0, avisouNoite: false,
       tipos: sortearTipos(), proximo: 0, obst: null, chegada: null,
       resolvidos: 0, limpos: 0, andado: 0, intervalo: 0, fim: 0,
       modo: 'chao', tPulo: 0, tBaixa: 0, guardado: false, y: 0, tropeco: 0,
@@ -260,20 +277,31 @@ var Corrida = (function () {
     segurando = false;
 
     var palco = $('#corrida-palco');
-    Array.prototype.slice.call(palco.querySelectorAll('.corrida-obst, .corrida-brilho, .corrida-festa, .corrida-po')).forEach(function (o) { o.remove(); });
+    Array.prototype.slice.call(palco.querySelectorAll('.corrida-obst, .corrida-brilho, .corrida-festa, .corrida-po, .corrida-mimo, .corrida-bexiga')).forEach(function (o) { o.remove(); });
     $('#corrida-fim').hidden = true;
     $('#corrida-aviso').hidden = true;
     $('#corrida-fio').style.width = '0%';
-    palco.classList.remove('is-correndo');
+    palco.classList.remove('is-correndo', 'is-combo', 'is-montada');
+    var m = MUNDOS[e.mundo];
+    MUNDOS.forEach(function (x) { palco.classList.toggle('corrida-palco--' + x.id, x === m); });
+    $('#corrida-mimos').textContent = '0';
+    $('#corrida-mimo-icone').textContent = m.mimo;
+    $('#corrida-abre-icone').textContent = m.mimo;
+    $('#corrida-abre-nome').textContent = m.nome;
+    $('#corrida-abre').hidden = false;
     pose('chao');
     mao(null);
     medir();
     desenhar();
 
+    /* a abertura fala o mundo e convida; a explicação dos gestos só na
+       primeira corrida do dia */
+    Som.falar(m.abre, { atraso: 350 });
     if (!jaExplicou) {
       jaExplicou = true;
-      Som.falar('Deslize o dedo pra cima pra pular, e pra baixo pra abaixar.', { atraso: 350 });
+      Som.falar('Deslize o dedo pra cima pra pular, e pra baixo pra abaixar.', { enfileirar: true });
     }
+    Som.falar(FALAS.comecar[0], { enfileirar: true });
 
     var antes = 0;
     function laco(agora) {
@@ -286,6 +314,14 @@ var Corrida = (function () {
       quadro = requestAnimationFrame(laco);
     }
     quadro = requestAnimationFrame(laco);
+  }
+
+  /* ela tocou no botão (ou em qualquer lugar da abertura): contagem */
+  function comecar() {
+    if (!e || e.fase !== 'abertura') return;
+    $('#corrida-abre').hidden = true;
+    e.fase = 'contagem'; e.espera = e.relogio + 0.25; e.passo = -1;
+    Som.tocar('toque');
   }
 
   function cancelar() {
@@ -317,6 +353,7 @@ var Corrida = (function () {
     lara.classList.toggle('is-baixa', nome === 'baixa');
     lara.classList.toggle('is-pronta', nome === 'pronta');
     lara.classList.toggle('is-festa', nome === 'festa');
+    lara.classList.toggle('is-montada', nome === 'montada');
   }
 
   /* poeirinha no pé: correndo, pousando e, bem mais, na rasteira */
@@ -382,6 +419,71 @@ var Corrida = (function () {
              ensina: ensina, falou: false, bateu: false, resolvido: false };
   }
 
+  /* ---------- mimos no caminho ---------- */
+  function novoItem(x, y, vel, tipo) {
+    var el = document.createElement('span');
+    el.className = 'corrida-mimo' + (tipo === 'arco' ? ' corrida-mimo--arco' : '');
+    el.textContent = tipo === 'arco' ? '🌈' : MUNDOS[e.mundo].mimo;
+    var t = e.hLara * (tipo === 'arco' ? 0.3 : 0.15);
+    el.style.fontSize = t.toFixed(0) + 'px';
+    el.style.bottom = e.chao + 'px';
+    $('#corrida-palco').appendChild(el);
+    e.itens.push({ el: el, x: x, y: y, vel: vel, tipo: tipo || 'mimo', meio: t / 2 });
+  }
+  /* uma fileira que acompanha o obstáculo: em arco por cima do que se pula
+     (na curva exata do pulo dela), rasteira por baixo do que voa */
+  function mimosDo(o) {
+    if (o.ensina) return;                  /* na aula, só a seta */
+    [-0.3, -0.15, 0, 0.15, 0.3].forEach(function (tau) {
+      var y = e.hLara * 0.2;
+      if (o.tipo === 'pula') { var t = 0.5 - tau / T_PULO; y = 4 * e.pico * t * (1 - t) + e.hLara * 0.45; }
+      novoItem(o.x - o.v * tau, y, o.vel);
+    });
+  }
+  function fileiraNoChao() {
+    for (var i = 0; i < 3; i++) novoItem(e.L + e.hLara * (0.3 + i * 0.32), e.hLara * 0.42, 1);
+  }
+  function andarItens(dt) {
+    var centro = e.y + e.hLara * (e.modo === 'baixa' ? 0.25 : 0.5);
+    for (var i = e.itens.length - 1; i >= 0; i--) {
+      var it = e.itens[i];
+      it.x -= e.v * it.vel * dt;
+      var perto = Math.abs(it.x - e.xLara) < e.hLara * 0.2 &&
+                  (e.montada > 0 || Math.abs(it.y - centro) < e.hLara * 0.42);
+      if (perto) {
+        it.el.classList.add('is-pego');
+        it.el.addEventListener('animationend', function (ev) { ev.target.remove(); });
+        e.itens.splice(i, 1);
+        if (it.tipo === 'arco') montar();
+        else { e.mimos++; $('#corrida-mimos').textContent = e.mimos; Som.tocar('toque'); }
+      } else if (it.x < -e.hLara) { it.el.remove(); e.itens.splice(i, 1); }
+    }
+  }
+
+  /* ---------- o arco-íris: montar no unicórnio ---------- */
+  function montar() {
+    e.montada = 6.5; e.modo = 'chao'; e.y = 0; e.guardado = false;
+    pose('montada');
+    $('#corrida-palco').classList.add('is-montada');
+    Som.tocar('fanfarra');
+    dizer('montar');
+  }
+  function desmontar() {
+    e.montada = 0;
+    $('#corrida-palco').classList.remove('is-montada');
+    pose('chao'); poeira(5, false);
+  }
+  function faisca(emoji) {
+    var p = document.createElement('i');
+    p.className = 'corrida-po corrida-po--faisca';
+    p.textContent = emoji;
+    p.style.fontSize = (e.hLara * 0.11).toFixed(0) + 'px';
+    p.style.left = (e.xLara - e.hLara * 0.25).toFixed(0) + 'px';
+    p.style.bottom = (e.chao + e.y + e.hLara * (0.15 + Math.random() * 0.55)).toFixed(0) + 'px';
+    p.addEventListener('animationend', function (ev) { ev.target.remove(); });
+    $('#corrida-palco').appendChild(p);
+  }
+
   function novaChegada() {
     var el = document.createElement('div');
     el.className = 'corrida-obst corrida-obst--chegada';
@@ -395,7 +497,7 @@ var Corrida = (function () {
 
   /* ---------- os dois gestos ---------- */
   function pular() {
-    if (!e || e.fase !== 'correndo' || e.modo === 'pulo') return;
+    if (!e || e.fase !== 'correndo' || e.modo === 'pulo' || e.montada > 0) return;
     if (e.parado) {                                        /* a aula espera o gesto CERTO */
       if (e.obst.tipo !== 'pula') return;
       e.parado = false; mao(null); decolar(); return;
@@ -416,7 +518,7 @@ var Corrida = (function () {
     pose('pulo'); Som.tocar('zap');
   }
   function abaixar() {
-    if (!e || e.fase !== 'correndo' || e.modo === 'pulo') return;
+    if (!e || e.fase !== 'correndo' || e.modo === 'pulo' || e.montada > 0) return;
     if (e.parado) {
       if (e.obst.tipo !== 'abaixa') return;
       e.parado = false; mao(null);
@@ -430,6 +532,8 @@ var Corrida = (function () {
   /* ---------- um passo do relógio ---------- */
   function andar(dt) {
     e.relogio += dt;
+
+    if (e.fase === 'abertura') return;      /* espera o toque dela */
 
     if (e.fase === 'contagem') {
       /* 3, 2, 1, Vai! — um por 0,85 s, contados no relógio do laço */
@@ -458,7 +562,21 @@ var Corrida = (function () {
     /* --- correndo --- */
     if (e.parado) return;                  /* a aula segura o mundo até o gesto certo */
     /* a corrida vai apertando o passo aos poucos: no fim está 18% mais rápida */
-    e.v = e.v0 * (1 + 0.18 * e.resolvidos / TOTAL);
+    e.v = e.v0 * (1 + 0.18 * e.resolvidos / TOTAL) * (e.montada > 0 ? 1.25 : 1);
+    andarItens(dt);
+    e.petY += (e.y * 0.55 - e.petY) * Math.min(1, dt * 7);          /* o cachorrinho pula atrasado */
+    /* rastro: arco-íris montada, brilho na sequência */
+    e.faisca -= dt;
+    if (e.faisca <= 0 && (e.montada > 0 || e.seq >= 3)) {
+      faisca(e.montada > 0 ? ['💖', '💜', '💙', '💛'][Math.floor(Math.random() * 4)] : '✨');
+      e.faisca = e.montada > 0 ? 0.05 : 0.11;
+    }
+    if (e.montada > 0) {
+      e.montada -= dt;
+      /* não desmonta em cima de um obstáculo: espera ele passar */
+      var perto = e.obst && !e.obst.resolvido && (e.obst.x - e.xLara) / e.obst.v < 1.6;
+      if (e.montada <= 0) { if (perto) e.montada = 0.05; else desmontar(); }
+    }
     e.andado += e.v * dt;
     if (e.tropeco > 0) e.tropeco -= dt;
     if (e.pouso > 0) { e.pouso -= dt; if (e.pouso <= 0) $('#corrida-lara').classList.remove('is-pouso'); }
@@ -503,7 +621,7 @@ var Corrida = (function () {
       /* a aula: chegou a hora boa e ela ainda não fez o gesto — o mundo para
          e espera. Só no chão: pulo adiantado demais segue o jogo normal, e a
          aula desse gesto fica pro próximo obstáculo igual */
-      if (o.ensina && !o.bateu && !o.resolvido && e.modo === 'chao' && !e.guardado &&
+      if (o.ensina && !o.bateu && !o.resolvido && e.modo === 'chao' && !e.guardado && e.montada <= 0 &&
           falta > 0 && falta <= (o.tipo === 'pula' ? T_PULO / 2 : 0.85)) {
         e.parado = true; pose('chao'); return;
       }
@@ -511,15 +629,26 @@ var Corrida = (function () {
       /* encontro: a faixa do meio dela contra a faixa do meio do obstáculo */
       var alcance = o.meia + e.hLara * 0.07;
       if (!o.bateu && !o.resolvido && Math.abs(dx) < alcance) {
-        var passou = o.tipo === 'pula' ? e.y > o.alt * 0.78 : e.modo === 'baixa';
-        if (!passou) esbarrar(o);
+        if (e.montada > 0) {               /* montada, o obstáculo vira brilho */
+          if (!o.magia) { o.magia = true; o.el.classList.add('is-magia'); Som.tocar('zap'); }
+        } else {
+          var passou = o.tipo === 'pula' ? e.y > o.alt * 0.78 : e.modo === 'baixa';
+          if (!passou) esbarrar(o);
+        }
       }
       if (!o.resolvido && dx < -alcance) resolver(o);
-      if (o.x < -o.larg) { o.el.remove(); e.obst = null; e.intervalo = 0.55 + Math.random() * 0.5; }
+      if (o.x < -o.larg) {
+        o.el.remove(); e.obst = null; e.intervalo = 0.55 + Math.random() * 0.5;
+        /* no meio da corrida, uma vez, o arco-íris; fora isso, às vezes, mimos no chão */
+        if (!e.arco && e.proximo >= 4 && e.proximo < TOTAL - 1 && e.aula.pula && e.aula.abaixa) {
+          e.arco = true; e.intervalo += 0.9;
+          novoItem(e.L + e.hLara * 0.4, e.hLara * 0.5, 1, 'arco');
+        } else if (Math.random() < 0.5) { e.intervalo += 0.35; fileiraNoChao(); }
+      }
     } else if (!e.chegada) {
       e.intervalo -= dt;
       if (e.intervalo <= 0) {
-        if (e.proximo < TOTAL) e.obst = novoObstaculo(e.tipos[e.proximo++]);
+        if (e.proximo < TOTAL) { e.obst = novoObstaculo(e.tipos[e.proximo++]); mimosDo(e.obst); }
         else e.chegada = novaChegada();
       }
     }
@@ -537,7 +666,10 @@ var Corrida = (function () {
     o.el.classList.add('is-batido');
     e.tropeco = 0.5;
     e.guardado = false;
+    e.seq = 0;
+    $('#corrida-palco').classList.remove('is-combo');
     Som.tocar('toque');
+    if (!o.ensina) dizer('esbarrao');
   }
 
   function resolver(o) {
@@ -551,6 +683,11 @@ var Corrida = (function () {
     }
     $('#corrida-fio').style.width = Math.round(e.resolvidos / (TOTAL + 1) * 100) + '%';
     if (!o.bateu) {
+      e.seq++;
+      if (e.seq === 3) $('#corrida-palco').classList.add('is-combo');
+      if (e.seq % 3 === 0) dizer('sequencia');
+      else if (e.resolvidos === 5) dizer('meio');
+      else if (e.resolvidos === 8 && !e.avisouNoite) { e.avisouNoite = true; dizer('noite'); }
       e.limpos++;
       Jogo.ganharEstrela();
       Som.tocar('estrela');
@@ -568,12 +705,17 @@ var Corrida = (function () {
     e.fase = 'fim'; e.fim = 1.5;
     e.modo = 'chao'; e.y = 0; e.guardado = false;
     if (nivel < NIVEL_MAX) nivel++;
-    $('#corrida-palco').classList.remove('is-correndo');
+    if (e.montada > 0) desmontar();
+    e.proximoMundo = (e.mundo + 1) % MUNDOS.length;
+    lembrar('mundo', e.proximoMundo);
+    lembrar('vezes', e.vezes + 1);
+    $('#corrida-palco').classList.remove('is-correndo', 'is-combo');
     $('#corrida-fio').style.width = '100%';
     pose('festa');
     mao(null);
     Som.tocar('fanfarra');
     festa(34);
+    baloes(9);
   }
 
   /* Confete próprio, dentro do palco: o do app cai pra BAIXO DA JANELA, e
@@ -593,10 +735,37 @@ var Corrida = (function () {
     }
   }
 
+  /* balões que sobem na chegada: ela estoura com o dedo */
+  function baloes(qtd) {
+    var palco = $('#corrida-palco'), CORES = ['🎈', '🎈', '🎈', '🪅', '🎈'];
+    for (var i = 0; i < qtd; i++) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'corrida-bexiga';
+      b.setAttribute('aria-label', 'Estourar balão');
+      b.textContent = CORES[i % CORES.length];
+      b.style.left = (6 + (i * 88 / qtd) + Math.random() * 4) + '%';
+      b.style.animationDuration = (7 + Math.random() * 5) + 's';
+      b.style.animationDelay = (Math.random() * 2.5) + 's';
+      b.style.filter = 'hue-rotate(' + Math.round(Math.random() * 300) + 'deg)';
+      b.addEventListener('animationend', function (ev) { if (ev.animationName === 'corridaBexiga') ev.target.remove(); });
+      palco.appendChild(b);
+    }
+  }
+  function estourar(b) {
+    if (b.classList.contains('is-pop')) return;
+    b.style.transform = getComputedStyle(b).transform;     /* estoura onde está, não lá embaixo */
+    b.classList.add('is-pop'); b.textContent = '✨'; b.style.filter = '';
+    Som.tocar('estrela');
+    b.addEventListener('animationend', function () { b.remove(); });
+  }
+
   function mostrarFim() {
     var perfeito = e.limpos === TOTAL;
-    var fala = perfeito ? 'Parabéns, Lara! Você passou por tudo!' : 'Você chegou, Lara!';
-    $('#corrida-fim-titulo').textContent = perfeito ? 'Passou por tudo!' : 'Você chegou!';
+    var m = MUNDOS[e.mundo], prox = MUNDOS[e.proximoMundo];
+    var fala = perfeito ? 'Parabéns, Lara! Você passou por tudo!' : m.fim;
+    $('#corrida-fim-titulo').textContent = perfeito ? 'Passou por tudo!' : m.fim;
+    $('#corrida-fim-mimos').textContent = m.mimo + ' × ' + e.mimos;
+    $('#corrida-denovo-nome').textContent = prox.mimo + ' ' + prox.nome;
     $('#corrida-fim-som').dataset.falar = fala;
     var caixa = $('#corrida-fim-estrelas');
     caixa.innerHTML = '';
@@ -608,6 +777,8 @@ var Corrida = (function () {
     }
     $('#corrida-fim').hidden = false;
     Som.falar(fala, { atraso: 200 });
+    Som.falar(prox.convite, { enfileirar: true });
+    Som.falar(FALAS.balao[0], { enfileirar: true });
   }
 
   /* ---------- pôr na tela ---------- */
@@ -619,6 +790,19 @@ var Corrida = (function () {
     palco.style.setProperty('--meio', (-e.andado * 0.62).toFixed(1) + 'px');
     palco.style.setProperty('--perto', (-e.andado).toFixed(1) + 'px');
     palco.style.setProperty('--frente', (-e.andado * 1.35).toFixed(1) + 'px');
+
+    /* o dia passa: manhã na largada, fim de tarde no meio, noite na chegada */
+    var p = e.fase === 'fim' ? 1 : (e.resolvidos + (e.obst ? 0.5 : 0)) / TOTAL;
+    e.hora = (e.hora || 0) + (p - (e.hora || 0)) * 0.02;
+    var noite = Math.max(0, Math.min(1, (e.hora - 0.72) / 0.25));
+    var tarde = Math.max(0, Math.min(1, (e.hora - 0.4) / 0.25)) * (1 - noite);
+    palco.style.setProperty('--tarde', tarde.toFixed(3));
+    palco.style.setProperty('--noite', noite.toFixed(3));
+    $('#corrida-pet').style.transform = 'translate3d(-50%,' + (-e.petY).toFixed(1) + 'px,0)';
+    for (var i = 0; i < e.itens.length; i++) {
+      var it = e.itens[i];
+      it.el.style.transform = 'translate3d(' + (it.x - it.meio).toFixed(1) + 'px,' + (-it.y + it.meio).toFixed(1) + 'px,0)';
+    }
 
     var lara = $('#corrida-lara');
     var giro = e.tropeco > 0 ? Math.sin(e.tropeco * 26) * 9 : 0;
@@ -642,7 +826,7 @@ var Corrida = (function () {
 
     var y0 = null;
     palco.addEventListener('pointerdown', function (ev) {
-      if (ev.target.closest('button, .corrida-fim')) return;    /* voltar e o cartão do fim não são gesto */
+      if (ev.target.closest('button, .corrida-fim, .corrida-abre')) return;    /* voltar e o cartão do fim não são gesto */
       y0 = alturaNoJogo(ev);
     });
     /* decide no MEIO do arrasto, com 22px: esperar o dedo subir custaria o
@@ -667,12 +851,17 @@ var Corrida = (function () {
     /* teclado, pra quando o papai abrir no computador */
     document.addEventListener('keydown', function (ev) {
       if (!$('#screen-corrida').classList.contains('is-active')) return;
-      if (ev.key === 'ArrowUp' || ev.key === ' ') { ev.preventDefault(); if (!ev.repeat) pular(); }
+      if (ev.key === 'ArrowUp' || ev.key === ' ') { ev.preventDefault(); if (e && e.fase === 'abertura') comecar(); else if (!ev.repeat) pular(); }
       if (ev.key === 'ArrowDown') { ev.preventDefault(); segurando = true; if (!ev.repeat) abaixar(); }
     });
     document.addEventListener('keyup', function (ev) { if (ev.key === 'ArrowDown') segurando = false; });
 
     $('#corrida-denovo').addEventListener('click', function () { Som.tocar('toque'); iniciar(); });
+    $('#corrida-abre').addEventListener('click', comecar);
+    palco.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.corrida-bexiga');
+      if (b) estourar(b);
+    });
 
     /* girou o aparelho no meio da corrida: o palco se ajeita, o jogo não para */
     window.addEventListener('resize', function () {
@@ -682,5 +871,5 @@ var Corrida = (function () {
 
   return { iniciar: iniciar, ligar: ligar, cancelar: cancelar, todasAsFalas: todasAsFalas,
            /* só pra ferramenta de teste: o estado e os dois gestos */
-           _estado: function () { return e; }, _pular: pular, _abaixar: abaixar };
+           _estado: function () { return e; }, _pular: pular, _abaixar: abaixar, _comecar: comecar };
 })();

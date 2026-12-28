@@ -1588,7 +1588,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
   transform-origin:50% 100%;will-change:transform}
 .corrida-lara__corpo{height:100%;transform-origin:50% 100%;transition:transform .12s ease-out}
 .corrida-lara img{height:100%;width:auto;display:block;filter:drop-shadow(0 4px 6px rgba(43,27,84,.25))}
-.corrida-lara__pula,.corrida-lara__desliza{display:none!important}
+.corrida-lara__pula,.corrida-lara__desliza,.corrida-lara__monta{display:none!important}
 .corrida-lara.is-pulo .corrida-lara__corre{display:none}
 .corrida-lara.is-pulo .corrida-lara__pula{display:block!important}
 .corrida-palco.is-correndo .corrida-lara__corpo{animation:corridaPasso .36s ease-in-out infinite}
@@ -1615,6 +1615,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .corrida-obst{position:absolute;left:0;z-index:2;pointer-events:none;will-change:transform}
 .corrida-obst svg{display:block}
 .corrida-obst--baixo>svg:not(.corrida-seta){width:100%;height:100%}
+.c-bicho{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 4px 5px rgba(43,27,84,.22))}
 .corrida-obst--alto{top:0}
 .corrida-pendente{position:absolute;left:0;right:0;bottom:0}
 .corrida-pendente>svg:not(.corrida-seta){width:100%;height:auto}
@@ -1720,8 +1721,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .corrida-obst--ar .corrida-pendente>svg:not(.corrida-seta){width:100%;height:100%}
 .corrida-obst--voa .corrida-pendente{animation:corridaVoa .5s ease-in-out infinite alternate}
 @keyframes corridaVoa{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
-.corrida-obst--trota>svg:not(.corrida-seta){animation:corridaTrota .26s ease-in-out infinite alternate}
-@keyframes corridaTrota{from{transform:translateY(0) rotate(2deg)}to{transform:translateY(-7%) rotate(-3deg)}}
+.corrida-obst--trota>.c-bicho{transform-origin:50% 100%;animation:corridaTrota .3s ease-in-out infinite alternate}
+.corrida-obst--anda>.c-bicho{transform-origin:50% 100%;animation:corridaAnda .34s ease-in-out infinite alternate}
+@keyframes corridaAnda{from{transform:rotate(-2deg)}to{transform:translateY(-3%) rotate(2deg)}}
+@keyframes corridaTrota{from{transform:translateY(0) rotate(5deg)}to{transform:translateY(-14%) rotate(-6deg)}}
 .c-perna,.c-asa,.c-zum,.c-rabo{transform-box:fill-box}
 .c-perna{transform-origin:50% 0;animation:cPerna .26s ease-in-out infinite alternate}
 .c-perna--b{animation-direction:alternate-reverse}
@@ -1736,3 +1739,84 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .c-abelha--2{animation-delay:-.25s}
 .c-abelha--3{animation-delay:-.4s}
 @keyframes cAbelha{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+
+/* ---------- corrida: bichos de imagem ---------- */
+.corrida-obst--ar .corrida-pendente>.c-bicho{object-position:50% 50%}
+.corrida-obst--voa .c-bicho{animation:cBate .22s ease-in-out infinite alternate}
+@keyframes cBate{from{transform:rotate(-5deg) scaleY(1)}to{transform:rotate(4deg) scaleY(.93)}}
+.c-enxame{position:relative;width:100%;height:100%}
+.c-enxame .c-bicho{position:absolute;width:33%;height:auto;animation:cAbelha .5s ease-in-out infinite alternate}
+.c-enxame .c-bicho:nth-child(1){left:0;top:18%}
+.c-enxame .c-bicho:nth-child(2){left:34%;top:46%;animation-delay:-.25s}
+.c-enxame .c-bicho:nth-child(3){left:67%;top:4%;animation-delay:-.4s}
+.corrida-obst.is-magia>*{animation:corridaMagia .5s ease-out forwards}
+@keyframes corridaMagia{to{transform:translateY(-60%) scale(.2) rotate(40deg);opacity:0;filter:brightness(2)}}
+
+/* ---------- corrida: os mundos ---------- */
+.corrida-cenario{position:absolute;left:0;right:0;top:0;bottom:18%;pointer-events:none;display:none;
+  background-repeat:repeat-x;background-size:auto 100%;background-position:var(--meio) 100%}
+.corrida-palco--praia .corrida-cenario{display:block;background-image:url("../img/corrida/praia-cenario.webp")}
+.corrida-palco--doces .corrida-cenario{display:block;background-image:url("../img/corrida/doces-cenario.webp")}
+.corrida-palco--praia :is(.corrida-sol,.corrida-nuvens,.corrida-morros,.corrida-arvores,.corrida-balao,.corrida-bando,.corrida-frente),
+.corrida-palco--doces :is(.corrida-sol,.corrida-nuvens,.corrida-morros,.corrida-arvores,.corrida-balao,.corrida-bando,.corrida-frente){display:none}
+.corrida-palco--praia .corrida-chao,.corrida-palco--doces .corrida-chao{border:0;box-shadow:none;
+  background-repeat:repeat-x;background-size:auto 100%;background-position:var(--perto) 0}
+.corrida-palco--praia .corrida-chao{background-image:url("../img/corrida/praia-chao.webp")}
+.corrida-palco--doces .corrida-chao{background-image:url("../img/corrida/doces-chao.webp")}
+.corrida-palco--praia .corrida-chao::before,.corrida-palco--praia .corrida-chao::after,
+.corrida-palco--doces .corrida-chao::before,.corrida-palco--doces .corrida-chao::after{display:none}
+
+/* ---------- corrida: o dia passa ---------- */
+.corrida-tarde,.corrida-noite{position:absolute;inset:0;z-index:1;pointer-events:none}
+.corrida-tarde{opacity:var(--tarde,0);background:linear-gradient(rgba(255,120,60,.5),rgba(255,150,90,.28) 55%,rgba(255,110,140,.2))}
+.corrida-noite{opacity:var(--noite,0);
+  background:
+    radial-gradient(circle at 12% 18%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 31% 9%,#fff 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 48% 24%,#fff 0 2px,transparent 3px),radial-gradient(circle at 66% 12%,#fff 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 83% 22%,#fff 0 2px,transparent 3px),radial-gradient(circle at 92% 8%,#fff 0 1.5px,transparent 2.5px),
+    radial-gradient(circle at 76% 30%,#FFF3B8 0 5%,transparent 5.4%),
+    linear-gradient(rgba(22,18,78,.78),rgba(44,34,120,.55) 60%,rgba(30,24,90,.5))}
+.corrida-noite::after{content:"";position:absolute;inset:40% 0 12% 0;animation:corridaPisca 1.6s ease-in-out infinite alternate;
+  background:radial-gradient(circle at 20% 40%,#F6FF8A 0 2.5px,transparent 6px),radial-gradient(circle at 44% 70%,#F6FF8A 0 2.5px,transparent 6px),
+    radial-gradient(circle at 63% 30%,#F6FF8A 0 2.5px,transparent 6px),radial-gradient(circle at 85% 60%,#F6FF8A 0 2.5px,transparent 6px)}
+@keyframes corridaPisca{from{opacity:.25;transform:translateY(0)}to{opacity:1;transform:translateY(-6%)}}
+
+/* ---------- corrida: cachorrinho, mimos, arco-iris, sequencia ---------- */
+.corrida-pet{position:absolute;z-index:3;width:auto;pointer-events:none;transform:translate3d(-50%,0,0);
+  filter:drop-shadow(0 3px 4px rgba(43,27,84,.25))}
+.corrida-palco.is-correndo .corrida-pet{animation:corridaPet .3s ease-in-out infinite alternate}
+@keyframes corridaPet{from{margin-bottom:0;rotate:-4deg}to{margin-bottom:5px;rotate:4deg}}
+.corrida-mimo{position:absolute;left:0;z-index:2;line-height:1;pointer-events:none;will-change:transform;
+  filter:drop-shadow(0 2px 3px rgba(43,27,84,.3))}
+.corrida-mimo--arco{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px #FFD35C)}
+.corrida-mimo.is-pego{animation:corridaPego .35s ease-out forwards}
+@keyframes corridaPego{to{translate:0 -60px;scale:1.8;opacity:0}}
+.corrida-po--faisca{background:none;border-radius:0;width:auto!important;height:auto!important;line-height:1;font-style:normal;
+  animation:corridaFaisca .7s ease-out forwards}
+@keyframes corridaFaisca{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(-260%,10%) scale(.4);opacity:0}}
+.corrida-palco.is-combo .corrida-lara img{filter:drop-shadow(0 0 8px #FFE07A) drop-shadow(0 0 14px #FF8FB8)}
+.corrida-lara.is-montada .corrida-lara__corre,.corrida-lara.is-montada .corrida-lara__pula,.corrida-lara.is-montada .corrida-lara__desliza{display:none!important}
+.corrida-lara.is-montada .corrida-lara__monta{display:block!important;transform:scaleX(-1);
+  filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px #C59BFF)}
+.corrida-palco .corrida-lara.is-montada .corrida-lara__corpo{animation:corridaGalope .3s ease-in-out infinite alternate}
+@keyframes corridaGalope{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-9%) rotate(5deg)}}
+
+/* ---------- corrida: abertura e chegada ---------- */
+.corrida-abre{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;
+  background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.25),rgba(43,27,84,.28));cursor:pointer}
+.corrida-abre[hidden]{display:none}
+.corrida-abre__placa{display:flex;align-items:center;gap:12px;padding:10px 26px;border-radius:999px;background:#fff;
+  border:4px solid var(--ink);box-shadow:0 6px 0 rgba(43,27,84,.35);font-size:clamp(22px,7vmin,44px);font-weight:900;color:var(--pink-dark);
+  animation:corridaPlaca .7s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes corridaPlaca{from{transform:translateY(-160%) rotate(-6deg)}to{transform:none}}
+.corrida-abre__vai{width:clamp(84px,26vmin,150px);aspect-ratio:1;border-radius:50%;border:5px solid #fff;cursor:pointer;
+  background:linear-gradient(#5BE7BC,#2FBF8F);color:#fff;font-size:clamp(34px,11vmin,64px);padding-left:.12em;
+  box-shadow:0 8px 0 #1E8E5E,0 0 0 10px rgba(255,255,255,.35);animation:corridaVai 1s ease-in-out infinite alternate}
+@keyframes corridaVai{from{transform:scale(1)}to{transform:scale(1.1)}}
+.corrida-fim{z-index:8}
+.corrida-fim__mimos{font-size:20px;font-weight:900;color:var(--ink)}
+.corrida-bexiga{position:absolute;z-index:7;bottom:-70px;width:64px;height:64px;border:0;background:none;padding:0;cursor:pointer;
+  font-size:50px;line-height:64px;animation:corridaBexiga 9s linear forwards;touch-action:manipulation}
+@keyframes corridaBexiga{to{transform:translateY(calc(-100vmax - 140px)) rotate(8deg)}}
+.corrida-bexiga.is-pop{animation:corridaPop .35s ease-out forwards}
+@keyframes corridaPop{from{scale:1}to{scale:2.2;opacity:0}}

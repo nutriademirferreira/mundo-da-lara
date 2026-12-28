@@ -455,7 +455,11 @@
         <div class="corrida-bando" aria-hidden="true"></div>
         <div class="corrida-morros" aria-hidden="true"></div>
         <div class="corrida-arvores" aria-hidden="true"></div>
+        <div class="corrida-cenario" aria-hidden="true"></div>
         <div class="corrida-chao" aria-hidden="true"></div>
+        <div class="corrida-tarde" aria-hidden="true"></div>
+        <div class="corrida-noite" aria-hidden="true"></div>
+        <img class="corrida-pet" id="corrida-pet" src="img/corrida/cachorro.webp" alt="" draggable="false">
         <span class="corrida-sombra" id="corrida-sombra" aria-hidden="true"></span>
         <div class="corrida-lara" id="corrida-lara" aria-hidden="true">
           <div class="corrida-lara__corpo">
@@ -463,6 +467,8 @@
             <img class="corrida-lara__pula" src="img/lara-festa.webp" alt="" draggable="false">
             <!-- a rasteira: a figura do pulo deitada pra trás -->
             <img class="corrida-lara__desliza" src="img/lara-festa.webp" alt="" draggable="false">
+            <!-- montada no unicórnio, depois de pegar o arco-íris -->
+            <img class="corrida-lara__monta" src="img/lara-unicornio.webp" alt="" draggable="false">
           </div>
         </div>
         <div class="corrida-frente" aria-hidden="true"></div>
@@ -473,7 +479,14 @@
         <div class="corrida-hud">
           <button class="icon-btn" data-go="jogos-menu" type="button" aria-label="Voltar">←</button>
           <div class="corrida-trilha__fio"><i id="corrida-fio"></i></div>
+          <span class="corrida-hud__estrelas"><i id="corrida-mimo-icone" aria-hidden="true">🌸</i><b id="corrida-mimos">0</b></span>
           <span class="corrida-hud__estrelas"><img class="estrela-icone" src="img/estrela.webp" alt=""><b data-star-mirror>0</b></span>
+        </div>
+
+        <!-- abertura: a placa do mundo e o botão de começar -->
+        <div class="corrida-abre" id="corrida-abre" hidden>
+          <div class="corrida-abre__placa"><span id="corrida-abre-icone" aria-hidden="true">🌸</span><strong id="corrida-abre-nome">Jardim</strong><span aria-hidden="true">⭐</span></div>
+          <button class="corrida-abre__vai" id="corrida-comecar" type="button" aria-label="Começar a corrida">▶</button>
         </div>
 
         <div class="corrida-fim" id="corrida-fim" hidden>
@@ -483,7 +496,8 @@
                     aria-label="Ouvir o resultado" data-falar="Você chegou, Lara!"></button>
           </div>
           <div class="corrida-fim__estrelas" id="corrida-fim-estrelas"></div>
-          <button class="btn btn--denovo" id="corrida-denovo" type="button">Jogar de novo</button>
+          <div class="corrida-fim__mimos" id="corrida-fim-mimos"></div>
+          <button class="btn btn--denovo" id="corrida-denovo" type="button">▶ <span id="corrida-denovo-nome">Jogar de novo</span></button>
         </div>
       </div>
     </div>
