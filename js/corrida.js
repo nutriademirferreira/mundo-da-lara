@@ -289,6 +289,7 @@ var Corrida = (function () {
     $('#corrida-abre-icone').textContent = m.mimo;
     $('#corrida-abre-nome').textContent = m.nome;
     $('#corrida-abre').hidden = false;
+    Trilha.preparar(m.id);                 /* as notas dos instrumentos chegam antes da largada */
     pose('chao');
     mao(null);
     medir();

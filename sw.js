@@ -1,7 +1,7 @@
 /* Service worker — o app abre offline e se atualiza sozinho.
    Estratégia: entrega o que está em cache na hora (rápido pra criança)
    e, em paralelo, baixa a versão nova pro próximo abrir. */
-var CACHE = 'mundo-da-lara-v53';
+var CACHE = 'mundo-da-lara-v54';
 var ARQUIVOS = [
   './',
   'index.html',
@@ -15,6 +15,18 @@ var ARQUIVOS = [
   'js/memoria.js',
   'js/damas.js',
   'js/corrida.js', 'js/cenas.js', 'js/trilha.js',
+  'musica/marimba/C4.mp3', 'musica/marimba/E4.mp3', 'musica/marimba/Ab4.mp3', 'musica/marimba/C5.mp3',
+  'musica/marimba/E5.mp3', 'musica/marimba/Ab5.mp3', 'musica/marimba/C6.mp3', 'musica/marimba/E6.mp3',
+  'musica/marimba/Ab6.mp3', 'musica/steel_drums/C4.mp3', 'musica/steel_drums/E4.mp3', 'musica/steel_drums/Ab4.mp3',
+  'musica/steel_drums/C5.mp3', 'musica/steel_drums/E5.mp3', 'musica/steel_drums/Ab5.mp3', 'musica/steel_drums/C6.mp3',
+  'musica/steel_drums/E6.mp3', 'musica/steel_drums/Ab6.mp3', 'musica/music_box/C4.mp3', 'musica/music_box/E4.mp3',
+  'musica/music_box/Ab4.mp3', 'musica/music_box/C5.mp3', 'musica/music_box/E5.mp3', 'musica/music_box/Ab5.mp3',
+  'musica/music_box/C6.mp3', 'musica/music_box/E6.mp3', 'musica/music_box/Ab6.mp3', 'musica/glockenspiel/C5.mp3',
+  'musica/glockenspiel/E5.mp3', 'musica/glockenspiel/Ab5.mp3', 'musica/glockenspiel/C6.mp3', 'musica/glockenspiel/E6.mp3',
+  'musica/glockenspiel/Ab6.mp3', 'musica/glockenspiel/C7.mp3', 'musica/glockenspiel/E7.mp3', 'musica/glockenspiel/Ab7.mp3',
+  'musica/acoustic_guitar_nylon/C3.mp3', 'musica/acoustic_guitar_nylon/E3.mp3', 'musica/acoustic_guitar_nylon/Ab3.mp3', 'musica/acoustic_guitar_nylon/C4.mp3',
+  'musica/acoustic_guitar_nylon/E4.mp3', 'musica/acoustic_guitar_nylon/Ab4.mp3', 'musica/acoustic_bass/C2.mp3', 'musica/acoustic_bass/E2.mp3',
+  'musica/acoustic_bass/Ab2.mp3', 'musica/acoustic_bass/C3.mp3', 'musica/acoustic_bass/E3.mp3', 'musica/acoustic_bass/Ab3.mp3',
   'img/corrida/unicornio.webp', 'img/corrida/passaro.webp', 'img/corrida/tartaruga.webp', 'img/corrida/abelha.webp',
   'img/corrida/cachorro.webp', 'img/corrida/praia-cenario.webp', 'img/corrida/praia-chao.webp',
   'img/corrida/doces-cenario.webp', 'img/corrida/doces-chao.webp',
