@@ -51,9 +51,71 @@ var Som = (function () {
     osc.start(t); osc.stop(t + dur + 0.03);
   }
 
+  /* nota que escorrega de uma altura pra outra: o "boing" do pulo, o "ops" */
+  function escorrega(de, para, inicio, dur, volume, tipo) {
+    var c = audioCtx(); if (!c) return;
+    var t = c.currentTime + inicio;
+    var osc = c.createOscillator(), gan = c.createGain();
+    osc.type = tipo || 'sine';
+    osc.frequency.setValueAtTime(de, t);
+    osc.frequency.exponentialRampToValueAtTime(para, t + dur);
+    gan.gain.setValueAtTime(0.0001, t);
+    gan.gain.exponentialRampToValueAtTime(volume || 0.14, t + 0.02);
+    gan.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gan); gan.connect(c.destination);
+    osc.start(t); osc.stop(t + dur + 0.03);
+  }
+  /* chiado curto: o "fsshh" da rasteira */
+  var chiado = null;
+  function sopro(inicio, dur, volume, grave, agudo) {
+    var c = audioCtx(); if (!c) return;
+    if (!chiado) {
+      chiado = c.createBuffer(1, c.sampleRate, c.sampleRate);
+      var d = chiado.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var t = c.currentTime + inicio;
+    var src = c.createBufferSource(), filtro = c.createBiquadFilter(), gan = c.createGain();
+    src.buffer = chiado;
+    filtro.type = 'bandpass'; filtro.Q.value = 0.9;
+    filtro.frequency.setValueAtTime(agudo, t);
+    filtro.frequency.exponentialRampToValueAtTime(grave, t + dur);
+    gan.gain.setValueAtTime(0.0001, t);
+    gan.gain.exponentialRampToValueAtTime(volume, t + 0.03);
+    gan.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filtro); filtro.connect(gan); gan.connect(c.destination);
+    src.start(t); src.stop(t + dur + 0.03);
+  }
+  var degrau = 0, ultimoMimo = 0;        /* mimos em fila sobem a escala */
+
   function tocar(nome) {
     if (!ligado) return;
     switch (nome) {
+      case 'pulo':                                     // "boing" subindo
+        escorrega(280, 760, 0, 0.22, 0.13, 'triangle');
+        escorrega(560, 1320, 0.03, 0.18, 0.05, 'sine');
+        break;
+      case 'pouso':                                    // pezinho no chão
+        escorrega(170, 90, 0, 0.09, 0.12, 'sine');
+        break;
+      case 'rasteira':                                 // "fsshh" + assobio descendo
+        sopro(0, 0.34, 0.16, 500, 3800);
+        escorrega(900, 300, 0, 0.26, 0.06, 'sine');
+        break;
+      case 'ops':                                      // "ó-ou": perdeu a estrelinha, sem susto
+        escorrega(160, 70, 0, 0.12, 0.16, 'sine');
+        escorrega(494, 440, 0.06, 0.16, 0.12, 'triangle');
+        escorrega(392, 262, 0.24, 0.34, 0.12, 'triangle');
+        break;
+      case 'mimo':                                     // plim que sobe a cada mimo seguido
+        var agora = Date.now();
+        degrau = agora - ultimoMimo < 600 ? Math.min(degrau + 1, 7) : 0;
+        ultimoMimo = agora;
+        nota(880 * Math.pow(2, [0, 2, 4, 5, 7, 9, 11, 12][degrau] / 12), 0, 0.12, 0.08, 'sine');
+        break;
+      case 'magia':                                    // o obstáculo vira brilho
+        [1318.5, 1568, 2093, 2637].forEach(function (f, i) { nota(f, i * 0.04, 0.16, 0.07, 'sine'); });
+        break;
       case 'acerto':                                   // arpejo alegre subindo
         [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { nota(f, i * 0.09, 0.28, 0.18, 'triangle'); });
         break;
@@ -251,6 +313,8 @@ var Som = (function () {
   return {
     tocar: tocar, falar: falar, falarPedacos: falarPedacos,
     calar: calar, destravar: destravar, alternar: alternar,
-    estaLigado: function () { return ligado; }
+    estaLigado: function () { return ligado; },
+    /* pra trilha da Corrida, que agenda as próprias notas */
+    contexto: audioCtx
   };
 })();

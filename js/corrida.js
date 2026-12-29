@@ -326,6 +326,7 @@ var Corrida = (function () {
 
   function cancelar() {
     selo++;
+    Trilha.parar();
     if (quadro) cancelAnimationFrame(quadro);
     quadro = null;
     segurando = false;
@@ -455,7 +456,7 @@ var Corrida = (function () {
         it.el.addEventListener('animationend', function (ev) { ev.target.remove(); });
         e.itens.splice(i, 1);
         if (it.tipo === 'arco') montar();
-        else { e.mimos++; $('#corrida-mimos').textContent = e.mimos; Som.tocar('toque'); }
+        else { e.mimos++; $('#corrida-mimos').textContent = e.mimos; Som.tocar('mimo'); }
       } else if (it.x < -e.hLara) { it.el.remove(); e.itens.splice(i, 1); }
     }
   }
@@ -515,7 +516,7 @@ var Corrida = (function () {
   }
   function decolar() {
     e.guardado = false; e.modo = 'pulo'; e.tPulo = 0;
-    pose('pulo'); Som.tocar('zap');
+    pose('pulo'); Som.tocar('pulo');
   }
   function abaixar() {
     if (!e || e.fase !== 'correndo' || e.modo === 'pulo' || e.montada > 0) return;
@@ -524,7 +525,7 @@ var Corrida = (function () {
       e.parado = false; mao(null);
     }
     e.guardado = false;
-    if (e.modo !== 'baixa') { Som.tocar('zap'); poeira(4, true); }
+    if (e.modo !== 'baixa') { Som.tocar('rasteira'); poeira(4, true); }
     e.modo = 'baixa'; e.tBaixa = T_BAIXA;
     pose('baixa');
   }
@@ -547,6 +548,7 @@ var Corrida = (function () {
       }
       if (passo >= 4) {
         e.fase = 'correndo'; e.intervalo = 0.5;
+        Trilha.tocar(MUNDOS[e.mundo].id);
         $('#corrida-aviso').hidden = true;
         $('#corrida-palco').classList.add('is-correndo');
       }
@@ -561,6 +563,7 @@ var Corrida = (function () {
 
     /* --- correndo --- */
     if (e.parado) return;                  /* a aula segura o mundo até o gesto certo */
+    Trilha.passo(e.montada > 0);           /* a música anda com a corrida e acelera no unicórnio */
     /* a corrida vai apertando o passo aos poucos: no fim está 18% mais rápida */
     e.v = e.v0 * (1 + 0.18 * e.resolvidos / TOTAL) * (e.montada > 0 ? 1.25 : 1);
     andarItens(dt);
@@ -591,7 +594,7 @@ var Corrida = (function () {
       var t = e.tPulo / T_PULO;
       if (t >= 1) {
         e.modo = 'chao'; e.y = 0; pose('chao');
-        poeira(4, false); e.pouso = 0.16; $('#corrida-lara').classList.add('is-pouso');
+        poeira(4, false); e.pouso = 0.16; $('#corrida-lara').classList.add('is-pouso'); Som.tocar('pouso');
       }
       else e.y = 4 * e.pico * t * (1 - t);
     } else if (e.modo === 'baixa') {
@@ -630,7 +633,7 @@ var Corrida = (function () {
       var alcance = o.meia + e.hLara * 0.07;
       if (!o.bateu && !o.resolvido && Math.abs(dx) < alcance) {
         if (e.montada > 0) {               /* montada, o obstáculo vira brilho */
-          if (!o.magia) { o.magia = true; o.el.classList.add('is-magia'); Som.tocar('zap'); }
+          if (!o.magia) { o.magia = true; o.el.classList.add('is-magia'); Som.tocar('magia'); }
         } else {
           var passou = o.tipo === 'pula' ? e.y > o.alt * 0.78 : e.modo === 'baixa';
           if (!passou) esbarrar(o);
@@ -668,7 +671,10 @@ var Corrida = (function () {
     e.guardado = false;
     e.seq = 0;
     $('#corrida-palco').classList.remove('is-combo');
-    Som.tocar('toque');
+    /* o "ó-ou" de quem deixou cair a estrelinha — pedido do papai. Curto e
+       engraçado, sem vermelho e sem tirar nada do que ela já tem */
+    Som.tocar('ops');
+    faisca('💫');
     if (!o.ensina) dizer('esbarrao');
   }
 
@@ -703,6 +709,7 @@ var Corrida = (function () {
 
   function chegar() {
     e.fase = 'fim'; e.fim = 1.5;
+    Trilha.parar();
     e.modo = 'chao'; e.y = 0; e.guardado = false;
     if (nivel < NIVEL_MAX) nivel++;
     if (e.montada > 0) desmontar();

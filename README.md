@@ -44,6 +44,7 @@ pode ser instalado na tela de início como se fosse um aplicativo (PWA, funciona
 - São três mundos em sequência — Jardim, Praia e Corrida Doce — e o aparelho lembra em qual ela está. Cada chegada abre o próximo.
 - No caminho há mimos pra catar (flor, concha, bala), um arco-íris que faz ela montar no unicórnio por uns segundos, elogio a cada três obstáculos limpos seguidos, um cachorrinho que corre atrás e cresce a cada corrida, e o dia vai virando noite até a chegada.
 - A corrida abre com a placa do mundo e um botão de começar, e termina com balões pra estourar.
+- Tem trilha sonora: uma música por mundo (que acelera quando ela monta no unicórnio) e um som pra cada coisa — pulo, pouso, rasteira, mimo, esbarrão. Tudo gerado no aparelho, em `js/trilha.js` e `js/audio.js`.
 - Os bichos e os cenários da Praia e da Corrida Doce foram gerados no Canva e ficam em `img/corrida/`.
   vale uma estrelinha. A cada chegada a corrida seguinte fica um pouco mais rápida.
 
