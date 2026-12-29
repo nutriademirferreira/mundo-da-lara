@@ -104,7 +104,7 @@ var Trilha = (function () {
     acoustic_guitar_nylon: ['C3', 'E3', 'Ab3', 'C4', 'E4', 'Ab4'],
     acoustic_bass: ['C2', 'E2', 'Ab2', 'C3', 'E3', 'Ab3']
   };
-  var VOLUME = 0.55;                       /* a voz e os efeitos passam por cima */
+  var VOLUME = 0.85;                       /* a voz e os efeitos passam por cima */
 
   var amostras = {};                       /* instrumento → [{ m, buf }] */
   var pedidos = {};
@@ -229,12 +229,30 @@ var Trilha = (function () {
     if (rapida) ruido(c, t + col / 2, 0.04, 0.06, 9000, 'highpass');                                       /* pandeiro em dobro */
   }
 
+  var seloSozinha = 0, calma = 1;
   function tocar(id) {
+    seloSozinha++;                         /* quem toca agora é o laço do jogo */
     mundo = MUNDOS[id] || MUNDOS.jardim;
     preparar(id);
-    passoN = 0; proximo = 0;
+    passoN = 0; proximo = 0; calma = 1;
+    if (saida) saida.gain.value = VOLUME;
   }
-  function parar() { mundo = null; }
+  function parar() { seloSozinha++; mundo = null; }
+  /* Música de fundo pros jogos que não têm laço próprio (Velha, Memória,
+     Damas): a trilha anda sozinha, mais baixinha. Não é timer solto (regra
+     8): é um rAF com selo, e App.ir() chama Trilha.parar() em toda troca
+     de tela. */
+  function tocarSozinha(id) {
+    tocar(id);
+    calma = 0.5;
+    var meu = seloSozinha;
+    (function laco() {
+      if (meu !== seloSozinha) return;
+      passo(false);
+      if (saida) saida.gain.value = VOLUME * calma;
+      requestAnimationFrame(laco);
+    })();
+  }
 
   /* chamada a cada quadro pelo laço da corrida */
   function passo(rapida) {
@@ -252,5 +270,5 @@ var Trilha = (function () {
     }
   }
 
-  return { tocar: tocar, parar: parar, passo: passo, preparar: preparar, arquivos: arquivos };
+  return { tocar: tocar, tocarSozinha: tocarSozinha, parar: parar, passo: passo, preparar: preparar, arquivos: arquivos };
 })();

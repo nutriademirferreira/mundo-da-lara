@@ -31,6 +31,10 @@ var Som = (function () {
     if (!ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC) ctx = new AC();
+      /* iPhone e iPad: sem isto, a chavinha de silencioso do aparelho cala a
+         música e os efeitos (Web Audio) e deixa só a voz — parecia que o jogo
+         não tinha trilha */
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     }
     if (ctx && ctx.state === 'suspended') ctx.resume();
     return ctx;

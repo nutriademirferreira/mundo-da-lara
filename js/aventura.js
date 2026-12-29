@@ -13,8 +13,9 @@
    papai detestou, com razão. Ela é SEMPRE a ilustração.
 
    Desenho: WebGL com three.js (js/lib/), carregado só quando ela
-   entra no jogo. Como a Corrida, o jogo é deitado: o #aventura-giro
-   gira 90° quando a janela está em pé.
+   entra no jogo. A câmera fica ATRÁS dela, com a tela em pé: o
+   caminho entra pela tela (pedido do papai). O mundo corre no eixo
+   x; quem muda é só a câmera.
 
    GESTOS (sem botão):  deslizar pra cima → pula;  tocar → gira.
    Teclado: seta pra cima ou espaço pula; X gira.
@@ -34,15 +35,15 @@ var Aventura = (function () {
   function $(s) { return document.querySelector(s); }
 
   var FASES = [
-    { id: 'selva', nome: 'Selva', icone: '🌴', vel: 10.2, bichos: ['siri', 'abelha'],
+    { id: 'selva', nome: 'Selva', icone: '🌴', vel: 9.3, bichos: ['siri', 'abelha'],
       abre: 'Bem-vinda à Selva, Lara!', fim: 'Você atravessou a Selva!', convite: 'A próxima aventura é na Selva!',
       ceu: 'linear-gradient(180deg,#3FA9F5 0%,#8FD6FF 45%,#DFF6FF 70%)', nevoa: 0xBFE9FF, sol: 0xFFF4DD, forcaSol: 1.15, ambiente: 0.62, luzCeu: 0xCFE8FF, luzChao: 0x6C8A4A,
       agua: 0x1B8FE0, arvores: ['palmeira', 'palmeira2', 'arvoreFruta', 'arvore'], baixos: ['moitaFruta', 'moita', 'planta', 'pedra', 'flores'] },
-    { id: 'neve', nome: 'Montanha de Neve', icone: '⛄', vel: 11, bichos: ['monstro', 'siri'], neve: true, tinta: 0xDCE9F8, exposicao: 0.84,
+    { id: 'neve', nome: 'Montanha de Neve', icone: '⛄', vel: 10, bichos: ['monstro', 'siri'], neve: true, tinta: 0xDCE9F8, exposicao: 0.84,
       abre: 'Bem-vinda à Montanha de Neve, Lara!', fim: 'Você atravessou a Montanha de Neve!', convite: 'A próxima aventura é na Montanha de Neve!',
       ceu: 'linear-gradient(180deg,#3F78DE 0%,#8FB8F5 45%,#D6E6FB 70%)', nevoa: 0xC9DCF7, sol: 0xFFFFFF, forcaSol: 1.0, ambiente: 0.75, luzCeu: 0xDCE8FF, luzChao: 0x7C97CC,
       agua: 0x3D83DB, arvores: ['pinheiro', 'pinheiro2', 'arvNeve', 'pinheiro'], baixos: ['moitaNeve', 'pedra', 'pedra2', 'moitaNeve'] },
-    { id: 'noite', nome: 'Noite das Estrelas', icone: '🌙', vel: 11.8, bichos: ['abelha', 'monstro'], noite: true, tinta: 0x3E63C4, exposicao: 0.95,
+    { id: 'noite', nome: 'Noite das Estrelas', icone: '🌙', vel: 10.7, bichos: ['abelha', 'monstro'], noite: true, tinta: 0x3E63C4, exposicao: 0.95,
       abre: 'Bem-vinda à Noite das Estrelas, Lara!', fim: 'Você atravessou a Noite das Estrelas!', convite: 'A próxima aventura é na Noite das Estrelas!',
       ceu: 'linear-gradient(180deg,#0E0B3A 0%,#2E2478 45%,#7B4BB8 72%)', nevoa: 0x3A2C86, sol: 0xB9C4FF, forcaSol: 0.75, ambiente: 0.42, luzCeu: 0x6F7BFF, luzChao: 0x2A1F63,
       agua: 0x5B4BFF, arvores: ['arvore', 'arvoreFruta', 'arvore', 'torre'], baixos: ['moita', 'planta', 'pedra2', 'flores'] }
@@ -116,7 +117,7 @@ var Aventura = (function () {
       rio: function () { terra(3); rios.push({ x0: b * B, x1: (b + 3) * B }); arco(b - 0.4, 5, 3.2); b += 3; terra(2); },
       bicho: function () { poe('bicho', b + 4, 0, { tipo: f.bichos[bicho++ % f.bichos.length] }); terra(6); },
       bola: function () { poe('bola', b + 13, 0, { gatilho: b * B }); poe('fruta', b + 3, 1.5); poe('fruta', b + 4, 1.5); terra(14); },
-      mola: function () { poe('mola', b + 2, 0); for (var i = 0; i < 5; i++) poe('fruta', b + 3 + i * 0.9, 6.5 + Math.sin((i + 0.5) / 5 * Math.PI) * 3.6); poe('caixa', b + 5, 9.6, { tipo: 'madeira' }); terra(10); }
+      mola: function () { poe('mola', b + 2, 0); for (var i = 0; i < 5; i++) poe('fruta', b + 3 + i * 0.85, 5.5 + Math.sin((i + 0.5) / 5 * Math.PI) * 3); poe('caixa', b + 4.7, 7.6, { tipo: 'madeira' }); terra(10); }
     };
     var roteiro = [
       /* SELVA: ensina cada coisa sozinha, depois mistura devagar */
@@ -193,6 +194,7 @@ var Aventura = (function () {
     var matLara = new T.MeshBasicMaterial({ transparent: true, alphaTest: 0.5, side: T.DoubleSide, toneMapped: false });
     var lara = new T.Mesh(new T.PlaneGeometry(1, 1), matLara);
     lara.geometry.translate(0, 0.5, 0);
+    lara.rotation.y = -Math.PI / 2;                  /* o cartão olha pra câmera, que vem atrás */
     lara.castShadow = true;
     lara.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaTest: 0.5 });
     var pivo = new T.Group(); pivo.add(lara); cena.add(pivo);
@@ -249,7 +251,7 @@ var Aventura = (function () {
     var F = montarFase(n), f = F.f, g = new T.Group(), s = semente(100 + n * 17);
     r3.fase = g; r3.cena.add(g);
     Object.keys(glb).forEach(function (k) { glb[k].scene.traverse(function (o) { if (o.isMesh && o.material.metalness > 0.3 && !o.material.envMap) { o.material.envMap = r3.reflexo; o.material.needsUpdate = true; } }); });
-    r3.cena.fog = new T.Fog(f.nevoa, 60, 170);
+    r3.cena.fog = new T.Fog(f.nevoa, 45, 150);
     r3.hemi.color.setHex(f.luzCeu); r3.hemi.groundColor.setHex(f.luzChao); r3.hemi.intensity = f.ambiente;
     r3.sol.color.setHex(f.sol); r3.sol.intensity = f.forcaSol;
     r3.renderer.toneMappingExposure = f.exposicao || 1.05;
@@ -265,51 +267,51 @@ var Aventura = (function () {
     var corGrama = new T.Color(0x8FB022);
     glb.grama.scene.traverse(function (o) { if (o.isMesh && verde(o.material.color)) corGrama.copy(o.material.color); });
     var matGrama = new T.MeshStandardMaterial({ color: f.tinta || corGrama, roughness: 0.9 });
+    var matCaminho = new T.MeshStandardMaterial({ color: f.neve ? 0x9DBDE6 : (f.noite ? 0x6F80D6 : 0xC79F62), roughness: 1 });
 
     /* o chão: uma fileira de blocos na frente (a "casquinha" que a gente vê de lado) e um gramadão atrás */
     var blocos = [];
     F.chao.forEach(function (c) {
       for (var x = c.x0 + 1; x < c.x1; x += B) blocos.push(matriz(x, -1, 0, 1, 0));
-      var len = c.x1 - c.x0, pg = new T.PlaneGeometry(len + 0.2, 150); pg.rotateX(-Math.PI / 2); pg.userData.propria = true;
-      var gr = new T.Mesh(pg, matGrama); gr.position.set((c.x0 + c.x1) / 2, -0.02, -76); gr.receiveShadow = true; g.add(gr);
+      var len = c.x1 - c.x0, pg = new T.PlaneGeometry(len + 0.2, 300); pg.rotateX(-Math.PI / 2); pg.userData.propria = true;
+      var gr = new T.Mesh(pg, matGrama); gr.position.set((c.x0 + c.x1) / 2, -0.02, 0);
+      var cg = new T.PlaneGeometry(len + 0.2, 4.6); cg.rotateX(-Math.PI / 2); cg.userData.propria = true;
+      var cam2 = new T.Mesh(cg, matCaminho); cam2.position.set((c.x0 + c.x1) / 2, 0.03, 0); cam2.receiveShadow = true; g.add(cam2); gr.receiveShadow = true; g.add(gr);
       var bg = new T.BoxGeometry(len + 0.2, 2, 0.4); bg.userData.propria = true;        /* a beirada de terra do gramadão, que aparece no rio */
       [c.x0, c.x1].forEach(function (xb) {
-        var pg2 = new T.BoxGeometry(0.4, 2, 150); pg2.userData.propria = true;
-        var lado = new T.Mesh(pg2, new T.MeshStandardMaterial({ color: f.neve ? 0x9FB6D6 : (f.noite ? 0x2A2F7A : 0x9A6B3F), roughness: 1 })); lado.position.set(xb + (xb === c.x0 ? 0.2 : -0.2), -1.02, -76); g.add(lado);
+        var pg2 = new T.BoxGeometry(0.4, 2, 300); pg2.userData.propria = true;
+        var lado = new T.Mesh(pg2, new T.MeshStandardMaterial({ color: f.neve ? 0x9FB6D6 : (f.noite ? 0x2A2F7A : 0x9A6B3F), roughness: 1 })); lado.position.set(xb + (xb === c.x0 ? 0.2 : -0.2), -1.02, 0); g.add(lado);
       });
     });
-    repetir('grama', blocos, g, nevar);
 
     /* água */
-    var ag = new T.PlaneGeometry(F.fimX + 400, 260); ag.rotateX(-Math.PI / 2); ag.userData.propria = true;
+    var ag = new T.PlaneGeometry(F.fimX + 500, 400); ag.rotateX(-Math.PI / 2); ag.userData.propria = true;
     var agua = new T.Mesh(ag, new T.MeshStandardMaterial({ color: f.agua, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.94, emissive: f.agua, emissiveIntensity: f.noite ? 0.45 : 0.1, envMap: r3.reflexo, envMapIntensity: 0.5 }));
-    agua.position.set(F.fimX / 2, -1.25, -60); g.add(agua);
+    agua.position.set(F.fimX / 2, -1.25, 0); g.add(agua);
 
     /* o cenário: plantas perto, árvores atrás, morros e nuvens no fundo */
     var listas = {};
-    function planta(nome, x, y, z, esc, giro) { (listas[nome] = listas[nome] || []).push(matriz(x, y, z, esc * (ESCALA[nome] || 1), giro)); }
+    function planta(nome, x, y, z, esc, giro) { (listas[nome] = listas[nome] || []).push(matriz(x, y, s() < 0.5 ? z : -z, esc * (ESCALA[nome] || 1), giro)); }
     function temChao(x) { for (var i = 0; i < F.chao.length; i++) if (x > F.chao[i].x0 + 1.5 && x < F.chao[i].x1 - 1.5) return true; return false; }
     for (var x = -30; x < F.fimX + 50; x += 2.6) {
       var xa = x + s() * 2;
       if (temChao(xa) || xa < 0 || xa > F.fimX) {
-        if (s() < 0.8) planta(f.baixos[Math.floor(s() * f.baixos.length)], xa, 0, -2.4 - s() * 3, 0.45 + s() * 0.3, s() * 6);
-        if (s() < 0.3) planta(f.arvores[Math.floor(s() * 3)], xa + s() * 2, 0, -9 - s() * 8, 0.7 + s() * 0.3, s() * 6);
-        if (s() < 0.42) planta(f.arvores[Math.floor(s() * 3)], xa + s() * 3, 0, -22 - s() * 26, 0.9 + s() * 0.6, s() * 6);
+        planta(f.baixos[Math.floor(s() * f.baixos.length)], xa, 0, -3.4 - s() * 3, 0.45 + s() * 0.3, s() * 6);
+        if (s() < 0.7) planta(f.arvores[Math.floor(s() * 3)], xa + s() * 2, 0, -7 - s() * 9, 0.7 + s() * 0.3, s() * 6);
+        if (s() < 0.8) planta(f.arvores[Math.floor(s() * 3)], xa + s() * 3, 0, -18 - s() * 30, 0.9 + s() * 0.6, s() * 6);
         if (s() < 0.3) planta(f.baixos[Math.floor(s() * f.baixos.length)], xa + 1, 0, -7 - s() * 14, 0.6 + s() * 0.5, s() * 6);
       }
     }
-    /* primeiro plano: moitas bem perto da câmera, que passam depressa e dão fundura */
-    for (x = 10; x < F.fimX + 30; x += 17 + s() * 16) planta(f.baixos[0], x, -4.4, 8.5 + s() * 2, 1.25, s() * 6);
     for (x = 40; x < F.fimX; x += 110 + s() * 60) if (temChao(x)) planta(f.arvores[3], x, 0, -30 - s() * 8, 1.6, s() * 6);       /* um marco de vez em quando */
-    for (x = -60; x < F.fimX + 120; x += 13 + s() * 12) planta('nuvem' + (1 + Math.floor(s() * 3)), x, 15 + s() * 13, -55 - s() * 45, 2 + s() * 2.6, 0);
+    for (x = -60; x < F.fimX + 120; x += 13 + s() * 12) planta('nuvem' + (1 + Math.floor(s() * 3)), x, 17 + s() * 14, -8 - s() * 90, 2 + s() * 2.6, 0);
     Object.keys(listas).forEach(function (nm) { repetir(nm, listas[nm], g, nevar); });
     /* morros redondos lá atrás */
     var gm = new T.SphereGeometry(1, 20, 12); gm.userData.propria = true;
     for (x = -40; x < F.fimX + 120; x += 26 + s() * 20) {
-      var mo = new T.Mesh(gm, matGrama); mo.scale.set(20 + s() * 16, 7 + s() * 9, 14); mo.position.set(x, -1, -62 - s() * 30); mo.receiveShadow = true; g.add(mo);
+      var mo = new T.Mesh(gm, matGrama); mo.scale.set(20 + s() * 16, 7 + s() * 9, 14); mo.position.set(x, -1, (s() < 0.5 ? 1 : -1) * (58 + s() * 30)); mo.receiveShadow = true; g.add(mo);
     }
     if (f.noite) {
-      var pts = []; for (var i = 0; i < 260; i++) pts.push(-80 + s() * (F.fimX + 240), 14 + s() * 46, -120 - s() * 20);
+      var pts = []; for (var i = 0; i < 260; i++) pts.push(-80 + s() * (F.fimX + 400), 16 + s() * 70, (s() - 0.5) * 300);
       var gp = new T.BufferGeometry(); gp.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); gp.userData.propria = true;
       g.add(new T.Points(gp, new T.PointsMaterial({ color: 0xFFFFFF, size: 0.9, fog: false, toneMapped: false })));
       var lua = new T.Mesh(gm, new T.MeshBasicMaterial({ color: 0xFFF6D0, fog: false, toneMapped: false })); lua.scale.setScalar(7); lua.userData.lua = true; g.add(lua);
@@ -335,12 +337,12 @@ var Aventura = (function () {
     objs.sort(function (a, c) { return a.x - c.x; });
 
     /* a chegada: bandeira, baú e o cachorrinho */
-    var band = glb.bandeira.scene.clone(); band.scale.setScalar(2.2); band.position.set(F.chegada + 1, 0, -1.6); g.add(band);
-    var bau = libs.clonar(glb.bau.scene); bau.scale.setScalar(1.15); bau.position.set(F.chegada + 9, 0, -0.4); bau.rotation.y = -0.45; g.add(bau);
+    var band = glb.bandeira.scene.clone(); band.scale.setScalar(2.2); band.position.set(F.chegada + 1, 0, -3); band.rotation.y = -Math.PI / 2; g.add(band);
+    var bau = libs.clonar(glb.bau.scene); bau.scale.setScalar(1.15); bau.position.set(F.chegada + 10, 0, 2.2); bau.rotation.y = -Math.PI / 2 - 0.5; g.add(bau);
     var mixBau = new T.AnimationMixer(bau); mixers.push(mixBau);
-    var gema = glb.gema.scene.clone(); gema.visible = false; gema.position.set(F.chegada + 9, 2, 0); g.add(gema);
+    var gema = glb.gema.scene.clone(); gema.visible = false; gema.position.set(F.chegada + 10, 2, 2.2); g.add(gema);
     var cao = new T.Sprite(new T.SpriteMaterial({ map: texturas['img/corrida/cachorro.webp'], transparent: true, toneMapped: false }));
-    cao.scale.set(3.4, 3.4, 1); cao.position.set(F.chegada + 13, 1.6, -1); g.add(cao);
+    cao.scale.set(3.4, 3.4, 1); cao.position.set(F.chegada + 10, 1.6, -2.6); g.add(cao);
     return { F: F, objs: objs, totalCaixas: totalCaixas, mixers: mixers, agua: agua, bau: bau, mixBau: mixBau, gema: gema, cao: cao, lua: f.noite ? g.children.filter(function (c) { return c.userData.lua; })[0] : null };
   }
   function acharClipe(clipes, fim) { for (var i = 0; i < clipes.length; i++) if (clipes[i].name.slice(-fim.length) === fim) return clipes[i]; return null; }
@@ -351,15 +353,12 @@ var Aventura = (function () {
   function medir() {
     var jl = window.innerWidth, ja = window.innerHeight, giro = $('#aventura-giro');
     if (!giro) return;
-    var deitado = ja > jl, L = deitado ? ja : jl, A = deitado ? jl : ja;
-    giro.classList.toggle('is-girado', deitado);
+    var L = jl, A = ja;
     giro.style.width = L + 'px'; giro.style.height = A + 'px';
-    giro.style.transform = deitado ? 'translateX(' + jl + 'px) rotate(90deg)' : 'none';
-    if (e) e.deitado = deitado;
     if (!r3 || !L || !A) return;
     r3.renderer.setSize(L, A, false);
     r3.cam.aspect = L / A;
-    r3.cam.fov = Math.max(30, Math.min(42, 30 * 2.05 / (L / A)));     /* tela mais quadrada (iPad) abre o campo pra ver à frente */
+    r3.cam.fov = L < A ? 62 : 46;                    /* em pé o campo é mais aberto */
     r3.cam.updateProjectionMatrix();
   }
 
@@ -446,7 +445,7 @@ var Aventura = (function () {
     if (falta > 2 && falta < 9) { e.pulo = true; e.puloT = 2; return; }            /* cedo demais: sai na beirada */
     saltar(V_PULO);
   }
-  function saltar(v) { e.vy = v; e.noAr = true; e.pulo = false; Som.tocar(v > 30 ? 'mola' : 'pulo'); }
+  function saltar(v) { e.vy = v; e.noAr = true; e.pulo = false; Som.tocar(v > 28 ? 'mola' : 'pulo'); }
   function girar() {
     if (!e || e.fase !== 'correndo') return;
     if (e.parado === 'girar') { soltar(); rodar(); return; }
@@ -583,7 +582,7 @@ var Aventura = (function () {
         }
       } else if (o.t === 'mola') {
         if (Math.abs(dx) < 1.3 && e.y < 1.6 && e.vy <= 0 && e.resgate <= 0) {
-          e.y = Math.max(e.y, 0.2); saltar(37);
+          e.y = Math.max(e.y, 0.2); saltar(33);
           var pul = acharClipe(o.clipes, 'Bouncer_Bounce'); if (pul) { var ac = o.mixer.clipAction(pul); ac.reset(); ac.setLoop(T.LoopOnce); ac.play(); }
         }
       } else if (o.t === 'bicho') {
@@ -616,13 +615,13 @@ var Aventura = (function () {
 
   function posicionar(dt) {
     var k = Math.min(1, dt * 6);
-    r3.pivo.position.set(e.x, e.y, 0.35);
-    e.camX += (e.x + 6 - e.camX) * (dt >= 1 ? 1 : Math.min(1, dt * 8));
+    r3.pivo.position.set(e.x, e.y, 0);
+    e.camX += (e.x - e.camX) * (dt >= 1 ? 1 : Math.min(1, dt * 10));
     e.camY += (Math.max(0, e.y - 2) * 0.85 - e.camY) * k;
-    r3.cam.position.set(e.camX - 2, 6.4 + e.camY, 22.5);
-    r3.cam.lookAt(e.camX, 3.5 + e.camY, 0);
-    r3.sol.position.set(e.camX - 14, 30, 22); r3.sol.target.position.set(e.camX, 0, -6);
-    if (e.mundo.lua) e.mundo.lua.position.set(e.camX + 26, 34, -130);
+    r3.cam.position.set(e.camX - 9.5, 6.4 + e.camY * 0.9, 0);
+    r3.cam.lookAt(e.camX + 9, 2.4 + e.camY * 1.15, 0);
+    r3.sol.position.set(e.camX - 4, 34, 20); r3.sol.target.position.set(e.camX + 16, 0, 0);
+    if (e.mundo.lua) e.mundo.lua.position.set(e.camX + 150, 52, -34);
     e.mundo.cao.position.y = 1.6 + Math.abs(Math.sin(e.t * 6)) * 0.4;
     e.mundo.agua.material.opacity = 0.92 + Math.sin(e.t * 1.7) * 0.03;
   }
@@ -656,23 +655,23 @@ var Aventura = (function () {
     var chegou = e.x >= alvo;
     e.y = chegou ? Math.abs(Math.sin(e.t * 6)) * 1.1 : 0;
     pose(chegou ? 'festa' : 'corre');
-    r3.pivo.position.set(e.x, e.y, 0.35); r3.pivo.rotation.y = 0; r3.lara.rotation.z = chegou ? Math.sin(e.t * 6) * 0.08 : -0.07; r3.lara.position.y = 0; r3.lara.visible = true;
+    r3.pivo.position.set(e.x, e.y, 0); r3.pivo.rotation.y = 0; r3.lara.rotation.z = chegou ? Math.sin(e.t * 6) * 0.08 : -0.07; r3.lara.position.y = 0; r3.lara.visible = true;
     r3.anel.visible = false; r3.bolha.visible = false; r3.balao.visible = false;
     if (chegou && !e.abriu) {                         /* o baú abre e solta o tesouro */
       e.abriu = true;
       var ab = acharClipe(glb.bau.animations, 'Chest_Open');
       if (ab) { var a = e.mundo.mixBau.clipAction(ab); a.setLoop(T.LoopOnce); a.clampWhenFinished = true; a.play(); }
       Som.tocar('fanfarra');
-      soltarDe(r3.brilhos, alvo + 2.8, 2, 0.5, 18, 14, 1.4);
+      soltarDe(r3.brilhos, alvo + 3.8, 2, 2.2, 18, 14, 1.4);
       if (e.cristal) e.mundo.gema.visible = true;
     }
     if (e.mundo.gema.visible) { e.mundo.gema.position.y += (4.6 - e.mundo.gema.position.y) * dt * 3; e.mundo.gema.rotation.y += 3 * dt; }
-    if (chegou && Math.random() < dt * 6) soltarDe(r3.brilhos, alvo + 2.8, 2.4, 0.5, 1, 9, 1);
+    if (chegou && Math.random() < dt * 6) soltarDe(r3.brilhos, alvo + 3.8, 2.4, 2.2, 1, 9, 1);
     /* a câmera chega perto dela e do baú */
-    var k = Math.min(1, e.fim / 1.6), cx = e.camX + (alvo - 1.2 - e.camX) * k;
-    r3.cam.position.set(cx - 2 * (1 - k), 6.4 - k * 2, 22.5 - k * 6.5);
-    r3.cam.lookAt(cx, 3.5 - k * 0.5, 0);
-    r3.sol.position.set(cx - 14, 30, 22); r3.sol.target.position.set(cx, 0, -6);
+    var k = Math.min(1, e.fim / 1.6), cx = e.camX + (alvo - e.camX) * k;
+    r3.cam.position.set(cx - 9.5 + k * 2.5, 6.6 - k * 1.6, k * 2.2);
+    r3.cam.lookAt(cx + 9 - k * 5, 1.6 + k * 1.3, 0);
+    r3.sol.position.set(cx - 4, 34, 20); r3.sol.target.position.set(cx + 16, 0, 0);
     e.mundo.cao.position.y = 1.6 + Math.abs(Math.sin(e.t * 7)) * 0.7;
     andarPedacos(dt);
     if (antes < 2.4 && e.fim >= 2.4) mostrarFim();
@@ -703,8 +702,7 @@ var Aventura = (function () {
   function ligar() {
     var palco = $('#aventura-palco');
     if (!palco) return;
-    /* girado, "pra cima" no jogo é "pra direita" na janela */
-    function altura(ev) { return e && e.deitado ? window.innerWidth - ev.clientX : ev.clientY; }
+    function altura(ev) { return ev.clientY; }
     var dedo = null;
     palco.addEventListener('pointerdown', function (ev) {
       if (ev.target.closest('button, .aventura-fim')) return;

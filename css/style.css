@@ -1878,16 +1878,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .aventura-palco{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
   background:linear-gradient(180deg,#6EC6FF,#CFF1FF 34%,#F6FFE0 52%)}
 .aventura-tela{position:absolute;inset:0;width:100%;height:100%;display:block}
-.aventura-hud{position:absolute;z-index:7;top:10px;left:calc(var(--borda-e) + 12px);right:calc(var(--borda-d) + 14px);display:flex;align-items:center;gap:10px;pointer-events:none}
+.aventura-hud{position:absolute;z-index:7;top:calc(var(--safe-t,0px) + 10px);left:10px;right:10px;display:flex;align-items:center;gap:6px;pointer-events:none}
 .aventura-hud .icon-btn{pointer-events:auto;flex:0 0 auto;background:rgba(255,255,255,.88)}
-.aventura-hud .corrida-trilha__fio{max-width:40%;margin:0 auto}
+.aventura-hud .corrida-trilha__fio{min-width:24px}
 .aventura-hud .corrida-hud__estrelas{font-size:15px;padding:6px 9px 6px 7px;white-space:nowrap}
 .aventura-hud .corrida-hud__estrelas i{font-style:normal;margin-right:3px}
 .aventura-aviso{position:absolute;z-index:6;left:50%;top:17%;transform:translateX(-50%);margin:0;padding:6px 26px;border-radius:999px;
   background:#fff;border:4px solid var(--ink);box-shadow:0 6px 0 rgba(43,27,84,.3);font-size:44px;line-height:1.2;white-space:nowrap;
   animation:corridaAviso .3s cubic-bezier(.2,.9,.3,1.6)}
 .aventura-aviso[hidden]{display:none}
-.aventura-mao{position:absolute;z-index:6;left:68%;top:55%;width:84px;height:84px;margin:-42px 0 0 -42px;font-size:64px;line-height:84px;text-align:center;
+.aventura-mao{position:absolute;z-index:6;left:50%;top:42%;width:84px;height:84px;margin:-42px 0 0 -42px;font-size:64px;line-height:84px;text-align:center;
   filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));pointer-events:none}
 .aventura-mao[hidden]{display:none}
 .aventura-mao--pular{animation:avMaoCima .8s ease-in-out infinite}
@@ -1900,10 +1900,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 .aventura-abre .corrida-abre__placa{max-width:92%;font-size:clamp(20px,6.4vw,36px)}
 .aventura-abre.is-carregando .corrida-abre__vai{animation:avGira 1s linear infinite;opacity:.7;pointer-events:none}
 @keyframes avGira{to{transform:rotate(360deg)}}
-.aventura-fim{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:flex-start;overflow:hidden;
-  padding:0 16px 0 calc(var(--borda-e) + 3%)}
+.aventura-fim{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+  padding:0 16px calc(var(--safe-b,0px) + 3vh)}
 .aventura-fim[hidden]{display:none}
-.aventura-fim__cartao{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(250px,34%);
+.aventura-fim__cartao{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(320px,92%);
   padding:14px 18px 18px;border-radius:28px;background:#fff;border:4px solid var(--ink);box-shadow:0 10px 0 rgba(43,27,84,.35);
   animation:cenaCartao .5s cubic-bezier(.2,1.4,.4,1) both}
 .aventura-fim__conta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;font-size:24px;font-weight:900;color:var(--ink)}
