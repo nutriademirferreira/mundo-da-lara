@@ -95,6 +95,19 @@ var Som = (function () {
         escorrega(280, 760, 0, 0.22, 0.13, 'triangle');
         escorrega(560, 1320, 0.03, 0.18, 0.05, 'sine');
         break;
+      case 'giro':                                     // redemoinho: sopro que sobe e volta
+        sopro(0, 0.5, 0.14, 2600, 700);
+        escorrega(420, 980, 0, 0.22, 0.07, 'sine'); escorrega(980, 520, 0.22, 0.26, 0.06, 'sine');
+        break;
+      case 'caixa':                                    // madeira quebrando: estalo + toc grave
+        sopro(0, 0.12, 0.26, 600, 2400);
+        escorrega(230, 110, 0, 0.11, 0.2, 'triangle');
+        nota(1568, 0.05, 0.14, 0.06, 'sine');
+        break;
+      case 'mola':                                     // boing comprido
+        escorrega(220, 1100, 0, 0.42, 0.15, 'triangle');
+        escorrega(440, 1760, 0.05, 0.36, 0.05, 'sine');
+        break;
       case 'pouso':                                    // pezinho no chão
         escorrega(170, 90, 0, 0.09, 0.12, 'sine');
         break;

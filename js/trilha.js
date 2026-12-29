@@ -1,5 +1,5 @@
 /* =========================================================
-   TRILHA — a música da Corrida da Lara
+   TRILHA — a música da Corrida e da Aventura da Lara
    Instrumentos de verdade (notas gravadas em musica/: marimba,
    steel drum, caixinha de música, glockenspiel, violão e baixo)
    tocando um arranjo completo: melodia, acordes, baixo,
@@ -60,6 +60,28 @@ var Trilha = (function () {
                 'B4 D5 G5:2 D5 B4 D5:2', 'E5 G5 C6:2 G5:2 E5:2', 'F#5 A5 F#5:2 D5 E5 F#5:2', 'G5:4 -:4',
                 'C5:2 E5:2 G5:2 E5:2', 'D5:2 G5:2 B5:4', 'C6:2 G5:2 E5:2 G5:2', 'A5:2 F#5:2 A5:4',
                 'G5:2 E5:2 B4:2 E5:2', 'E5 G5 C6:2 G5:4', 'D5 F#5 A5:2 C6:2 A5:2', 'B5:2 G5:2 D5:4'] }),
+    /* ---- as três da Aventura ---- */
+    /* lá menor que abre em dó maior, kalimba de selva */
+    selva: musica({ bpm: 114, balanco: 0.12, solo: 'kalimba', base: 'marimba', levada: 'calipso',
+      acordes: ['Am', 'Am', 'F', 'G', 'Am', 'Am', 'F G', 'Am',   'C', 'G', 'F', 'C', 'Dm', 'Am', 'E', 'Am'],
+      melodia: ['A4 C5 E5:2 C5 A4 C5:2', 'E5:2 D5 C5 A4:4', 'F5 A5 C6:2 A5 F5 A5:2', 'G5:2 B5:2 D5:4',
+                'A4 C5 E5:2 A5:2 E5:2', 'G5 E5 C5:2 E5:4', 'F5 A5 F5:2 G5 B5 G5:2', 'A5:4 -:4',
+                'C5:2 E5:2 G5:2 C6:2', 'B5:2 G5:2 D5:4', 'A5 G5 F5:2 A5:2 C6:2', 'G5:2 E5:2 C5:4',
+                'D5 F5 A5:2 F5:2 D5:2', 'E5 A5 C6:2 A5:4', 'B5:2 G#5:2 E5:2 G#5:2', 'A5:2 E5:2 A4:4'] }),
+    /* ré maior, celesta de neve */
+    neve: musica({ bpm: 112, balanco: 0, solo: 'celesta', base: 'music_box', levada: 'caixinha',
+      acordes: ['D', 'D', 'G', 'A', 'D', 'Bm', 'G A', 'D',   'G', 'D', 'Em', 'A', 'Bm', 'G', 'A', 'D'],
+      melodia: ['F#5 A5 D6:2 A5 F#5 A5:2', 'D6:2 A5:2 F#5:4', 'G5 B5 D6:2 B5:2 G5:2', 'A5:2 C#6:2 E6:4',
+                'F#5 A5 D6:2 F#6:2 D6:2', 'D6:2 B5:2 F#5:2 B5:2', 'B5 G5 B5:2 C#6 A5 C#6:2', 'D6:4 -:4',
+                'B5:2 D6:2 G6:2 D6:2', 'A5:2 F#5:2 D5:4', 'G5 B5 E6:2 B5:2 G5:2', 'A5:2 C#6:2 E6:4',
+                'D6:2 B5:2 F#5:2 B5:2', 'G5 A5 B5:2 D6:4', 'E6 D6 C#6:2 A5:2 C#6:2', 'D6:2 A5:2 D5:4'] }),
+    /* mi menor, vibrafone de noite — misteriosa mas alegre */
+    noite: musica({ bpm: 124, balanco: 0, solo: 'vibraphone', base: 'acoustic_guitar_nylon', levada: 'polca',
+      acordes: ['Em', 'Em', 'C', 'D', 'Em', 'Em', 'C D', 'Em',   'G', 'D', 'C', 'G', 'Am', 'Em', 'B', 'Em'],
+      melodia: ['E5 G5 B5:2 G5 E5 G5:2', 'B5:2 A5 G5 E5:4', 'C5 E5 G5:2 E5:2 C6:2', 'A5:2 F#5:2 D5:4',
+                'E5 G5 B5:2 E6:2 B5:2', 'D6 B5 G5:2 B5:4', 'C6 G5 E5:2 D6 A5 F#5:2', 'E5:4 -:4',
+                'G5:2 B5:2 D6:2 B5:2', 'A5:2 F#5:2 D5:4', 'E5 G5 C6:2 G5:2 E5:2', 'D5:2 G5:2 B5:4',
+                'A5 C6 E6:2 C6:2 A5:2', 'G5 B5 E6:2 B5:4', 'F#5:2 B5:2 D#6:2 B5:2', 'E6:2 B5:2 E5:4'] }),
     /* fá maior, caixinha de música */
     doces: musica({ bpm: 128, balanco: 0, solo: 'music_box', base: 'music_box', levada: 'caixinha',
       acordes: ['F', 'Bb', 'C', 'F', 'F', 'Dm', 'Gm C', 'F',   'Bb', 'F', 'Bb', 'C', 'Dm', 'Bb', 'C', 'F'],
@@ -75,6 +97,9 @@ var Trilha = (function () {
     marimba: ['C4', 'E4', 'Ab4', 'C5', 'E5', 'Ab5', 'C6', 'E6', 'Ab6'],
     steel_drums: ['C4', 'E4', 'Ab4', 'C5', 'E5', 'Ab5', 'C6', 'E6', 'Ab6'],
     music_box: ['C4', 'E4', 'Ab4', 'C5', 'E5', 'Ab5', 'C6', 'E6', 'Ab6'],
+    kalimba: ['C4', 'E4', 'Ab4', 'C5', 'E5', 'Ab5', 'C6', 'E6', 'Ab6'],
+    celesta: ['C4', 'E4', 'Ab4', 'C5', 'E5', 'Ab5', 'C6', 'E6', 'Ab6'],
+    vibraphone: ['C4', 'E4', 'Ab4', 'C5', 'E5', 'Ab5', 'C6', 'E6', 'Ab6'],
     glockenspiel: ['C5', 'E5', 'Ab5', 'C6', 'E6', 'Ab6', 'C7', 'E7', 'Ab7'],
     acoustic_guitar_nylon: ['C3', 'E3', 'Ab3', 'C4', 'E4', 'Ab4'],
     acoustic_bass: ['C2', 'E2', 'Ab2', 'C3', 'E3', 'Ab3']

@@ -1,7 +1,7 @@
 /* Service worker — o app abre offline e se atualiza sozinho.
    Estratégia: entrega o que está em cache na hora (rápido pra criança)
    e, em paralelo, baixa a versão nova pro próximo abrir. */
-var CACHE = 'mundo-da-lara-v54';
+var CACHE = 'mundo-da-lara-v55';
 var ARQUIVOS = [
   './',
   'index.html',
@@ -14,7 +14,23 @@ var ARQUIVOS = [
   'js/velha.js',
   'js/memoria.js',
   'js/damas.js',
-  'js/corrida.js', 'js/cenas.js', 'js/trilha.js',
+  'js/corrida.js', 'js/cenas.js', 'js/trilha.js', 'js/aventura.js',
+  'modelos/Cube_Grass_Single.glb', 'modelos/Cube_Crate.glb', 'modelos/Cube_Question.glb', 'modelos/Bouncer.glb',
+  'modelos/Fruit.glb', 'modelos/Gem_Pink.glb', 'modelos/Star.glb', 'modelos/Chest.glb',
+  'modelos/Goal_Flag.glb', 'modelos/Crab.glb', 'modelos/Bee.glb', 'modelos/Enemy.glb',
+  'modelos/SpikyBall.glb', 'modelos/Tree.glb', 'modelos/Tree_Fruit.glb', 'modelos/Bush.glb',
+  'modelos/Bush_Fruit.glb', 'modelos/Plant_Large.glb', 'modelos/Rock_1.glb', 'modelos/Rock_2.glb',
+  'modelos/Cloud_1.glb', 'modelos/Cloud_2.glb', 'modelos/Cloud_3.glb', 'modelos/Tower.glb',
+  'modelos/PalmTree_1.glb', 'modelos/PalmTree_3.glb', 'modelos/PineTree_Snow_1.glb', 'modelos/PineTree_Snow_3.glb',
+  'modelos/CommonTree_Snow_1.glb', 'modelos/Flowers.glb', 'modelos/Bush_Snow_1.glb', 'js/lib/three.module.js',
+  'js/lib/GLTFLoader.js', 'js/lib/SkeletonUtils.js', 'js/lib/BufferGeometryUtils.js', 'js/lib/RoomEnvironment.js',
+  'musica/kalimba/C4.mp3', 'musica/kalimba/E4.mp3', 'musica/kalimba/Ab4.mp3', 'musica/kalimba/C5.mp3',
+  'musica/kalimba/E5.mp3', 'musica/kalimba/Ab5.mp3', 'musica/kalimba/C6.mp3', 'musica/kalimba/E6.mp3',
+  'musica/kalimba/Ab6.mp3', 'musica/celesta/C4.mp3', 'musica/celesta/E4.mp3', 'musica/celesta/Ab4.mp3',
+  'musica/celesta/C5.mp3', 'musica/celesta/E5.mp3', 'musica/celesta/Ab5.mp3', 'musica/celesta/C6.mp3',
+  'musica/celesta/E6.mp3', 'musica/celesta/Ab6.mp3', 'musica/vibraphone/C4.mp3', 'musica/vibraphone/E4.mp3',
+  'musica/vibraphone/Ab4.mp3', 'musica/vibraphone/C5.mp3', 'musica/vibraphone/E5.mp3', 'musica/vibraphone/Ab5.mp3',
+  'musica/vibraphone/C6.mp3', 'musica/vibraphone/E6.mp3', 'musica/vibraphone/Ab6.mp3',
   'musica/marimba/C4.mp3', 'musica/marimba/E4.mp3', 'musica/marimba/Ab4.mp3', 'musica/marimba/C5.mp3',
   'musica/marimba/E5.mp3', 'musica/marimba/Ab5.mp3', 'musica/marimba/C6.mp3', 'musica/marimba/E6.mp3',
   'musica/marimba/Ab6.mp3', 'musica/steel_drums/C4.mp3', 'musica/steel_drums/E4.mp3', 'musica/steel_drums/Ab4.mp3',

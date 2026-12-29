@@ -434,6 +434,15 @@
         <button class="som-btn som-btn--mini som-flutuante" type="button" aria-label="Ouvir"
                 data-falar="Corrida. Pule e abaixe com a Lara."></button>
       </div>
+      <div class="mode-wrap">
+        <button class="mode mode--play" data-go="aventura" type="button">
+          <span class="mode__ico">🌴</span>
+          <strong>Aventura</strong>
+          <small>Pule, gire e ache o baú</small>
+        </button>
+        <button class="som-btn som-btn--mini som-flutuante" type="button" aria-label="Ouvir"
+                data-falar="Aventura. Corra, pule e gire com a Lara."></button>
+      </div>
     </div>
   </section>
 
@@ -443,6 +452,41 @@
        90 graus quando ela está em pé). Não há botão de jogo: é o dedo
        deslizando pra cima ou pra baixo em qualquer lugar do palco.
        Nada aqui tem texto escrito pra ler, por isso não há alto-falante -->
+  <!-- AVENTURA: jogo de plataforma num mundo 3D (js/aventura.js). Tela cheia, deitada como a corrida. -->
+  <section class="screen screen--aventura" id="screen-aventura">
+    <div class="aventura-giro" id="aventura-giro">
+    <div class="aventura-palco" id="aventura-palco">
+      <canvas class="aventura-tela" id="aventura-tela" aria-hidden="true"></canvas>
+      <p class="aventura-aviso" id="aventura-aviso" aria-hidden="true" hidden></p>
+      <div class="aventura-mao" id="aventura-mao" aria-hidden="true" hidden><span>👆</span></div>
+
+      <div class="aventura-hud">
+        <button class="icon-btn" data-go="jogos-menu" type="button" aria-label="Voltar">←</button>
+        <div class="corrida-trilha__fio"><i id="aventura-fio"></i></div>
+        <span class="corrida-hud__estrelas"><i aria-hidden="true">🍎</i><b id="aventura-frutas">0</b></span>
+        <span class="corrida-hud__estrelas"><i aria-hidden="true">📦</i><b id="aventura-caixas">0</b></span>
+        <span class="corrida-hud__estrelas"><img class="estrela-icone" src="img/estrela.webp" alt=""><b data-star-mirror>0</b></span>
+      </div>
+
+      <div class="aventura-abre" id="aventura-abre" hidden>
+        <div class="corrida-abre__placa"><span id="aventura-abre-icone" aria-hidden="true">🌴</span><strong id="aventura-abre-nome">Selva</strong><span aria-hidden="true">⭐</span></div>
+        <button class="corrida-abre__vai" id="aventura-comecar" type="button" aria-label="Começar a aventura">▶</button>
+      </div>
+
+      <div class="aventura-fim" id="aventura-fim" hidden>
+        <div class="aventura-fim__cartao">
+          <div class="corrida-fim__linha">
+            <strong id="aventura-fim-titulo">Muito bem!</strong>
+            <button class="som-btn som-btn--nano" id="aventura-fim-som" type="button" aria-label="Ouvir o resultado" data-falar="Muito bem, Lara!"></button>
+          </div>
+          <div class="aventura-fim__conta" id="aventura-fim-conta"></div>
+          <button class="btn btn--denovo" id="aventura-denovo" type="button" aria-label="Próxima aventura">▶ <span id="aventura-denovo-nome">🌴</span></button>
+        </div>
+      </div>
+    </div>
+    </div>
+  </section>
+
   <section class="screen screen--corrida" id="screen-corrida">
     <div class="corrida-giro" id="corrida-giro">
       <div class="corrida-palco" id="corrida-palco">
@@ -917,6 +961,7 @@
 <script src="js/damas.js"></script>
 <script src="js/trilha.js"></script>
 <script src="js/corrida.js"></script>
+<script src="js/aventura.js"></script>
 <script src="js/data-cursiva.js"></script>
 <script src="js/data-maiuscula.js"></script>
 <script src="js/cursiva.js"></script>

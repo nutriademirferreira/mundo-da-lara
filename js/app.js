@@ -22,6 +22,7 @@ var App = (function () {
     'damas':            'screen-damas',
     'jogos-menu':       'screen-jogos-menu',
     'corrida':          'screen-corrida',
+    'aventura':         'screen-aventura',
     'escrever-menu':    'screen-escrever-menu',
     /* grade e desenho servem aos dois alfabetos (maiúscula e cursiva) */
     'cursiva-menu':     'screen-cursiva-menu',
@@ -67,6 +68,7 @@ var App = (function () {
     'damas':            { foto:'fundo-espaco', veu:'espaco'  },
     'jogos-menu':       { foto:'fundo-velha',  veu:'escuro' },
     'corrida':          { foto:'fundo-home',   veu:'claro'  },
+    'aventura':         { foto:'fundo-home',   veu:'claro'  },
     'escrever-menu':    { foto:'fundo-home',   veu:'claro'  },
     'cursiva-menu':     { foto:'fundo-home',   veu:'claro'  },
     'cursiva':          { foto:'fundo-home',   veu:'claro'  },
@@ -155,6 +157,7 @@ var App = (function () {
     /* o laco da corrida e um requestAnimationFrame: sem isto ele seguiria
        rodando (e falando "Pula!") com ela ja em outra tela */
     if (telaAtual === 'corrida' && nome !== 'corrida') Corrida.cancelar();
+    if (telaAtual === 'aventura' && nome !== 'aventura') Aventura.cancelar();
     $$('.screen').forEach(function (s) { s.classList.remove('is-active'); });
     var el = document.getElementById(TELAS[nome]);
     if (el) { el.classList.add('is-active'); el.scrollTop = 0; }
@@ -254,6 +257,7 @@ var App = (function () {
         if (destino === 'damas-dois') { ir('damas'); Cena.abrir('damas', function () { Damas.iniciar('dois', true); }); return; }
         /* ir() primeiro: o palco precisa estar na tela pra ser medido */
         if (destino === 'corrida')           { ir('corrida'); Corrida.iniciar(); return; }
+        if (destino === 'aventura')          { ir('aventura'); Aventura.iniciar(); return; }
         if (destino === 'maiuscula-menu')    { Traco.montarGrade('maiuscula'); ir('cursiva-menu'); return; }
         if (destino === 'cursiva-menu')      { Traco.montarGrade('cursiva'); ir('cursiva-menu'); return; }
         /* Voltar do desenho. Tem tres donos agora: a grade da maiuscula, a
@@ -817,6 +821,7 @@ var App = (function () {
     Memoria.ligar();
     Damas.ligar();
     Corrida.ligar();
+    Aventura.ligar();
     Cena.ligar();
     Traco.ligar();
     Silabario.ligar();

@@ -48,6 +48,8 @@ pode ser instalado na tela de início como se fosse um aplicativo (PWA, funciona
 - Os bichos e os cenários da Praia e da Corrida Doce foram gerados no Canva e ficam em `img/corrida/`.
   vale uma estrelinha. A cada chegada a corrida seguinte fica um pouco mais rápida.
 
+**Aventura da Lara.** Jogo de plataforma num mundo 3D (three.js): três fases — Selva, Montanha de Neve e Noite das Estrelas — com caixas, maçãs, rios, bichinhos, mola, estrela mágica e um baú no fim. A personagem é a ilustração da Lara; os modelos do cenário são do Quaternius (CC0, ver `modelos/CREDITOS.md`). O código é `js/aventura.js`; as fases são a lista `roteiro` lá dentro.
+
 **Abertura e chegada dos jogos.** Velha, Memória e Damas abrem com a placa do jogo, a Lara e um botão de começar (o jogo só começa quando ela toca) e terminam com um cartão da Lara, balões pra estourar e o botão de jogar de novo. Fica tudo em `js/cenas.js`.
 
 **Tudo é ouvível.** Como a Lara ainda não lê, todo lugar com informação escrita tem um
